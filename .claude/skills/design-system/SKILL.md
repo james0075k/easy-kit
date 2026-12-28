@@ -44,6 +44,9 @@ Use `<Icon>`, `<ToolIcon>` and `<FileIcon>` rather than new SVG files, so that w
 - Motion answers an action. Keep it to 150 to 250 ms and `transform` or `opacity`. Nothing loops except progress. The light behind the panes is the one exception to the timing: it glides over 400 ms. Respect `prefers-reduced-motion`.
 - Buttons name the result ("Merge PDFs"), and the same words appear in the progress and result.
 - Everything works by keyboard with a visible focus ring. Dragging always has a button that does the same.
+- Files drop anywhere on the page. Use `<DropZone>`, which also refuses wrong types at once and says what fits.
+- When a button moves, disables or removes itself, send the keyboard focus somewhere sensible and say what changed in a `role="status"` line.
+- Slow work shows `<Progress>` with a Stop button, and stopping keeps the files. Results use `<Results>`, which offers the next tool and passes the files along. If a tool can fix an error, give `UserError` its slug and show the error with `explain()`.
 - Targets are at least 44px on phones. Errors sit next to the cause and say how to fix it.
 
 ## Check before you finish

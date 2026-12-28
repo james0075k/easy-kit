@@ -165,13 +165,13 @@ const each = async (
   files: File[],
   ctx: Ctx,
   suffix: string,
-  f: (file: File, step: (x: number) => void) => Promise<Blob>,
+  f: (file: File, step: (x: number) => void, i: number) => Promise<Blob>,
 ) => {
   const out = [];
   for (let i = 0; i < files.length; i++)
     out.push({
       name: `${baseName(files[i].name)}${suffix}`,
-      blob: await f(files[i], (x) => ctx.progress((i + x) / files.length)),
+      blob: await f(files[i], (x) => ctx.progress((i + x) / files.length), i),
     });
   return out;
 };
@@ -182,8 +182,13 @@ const onServer =
     fields?: (v: Record<string, unknown>) => Record<string, string>,
   ): FileEngine['run'] =>
   (files, v, ctx) => {
-    ctx.progress(-1, 'Working on our server');
-    return each(files, ctx, suffix, (f) => postFile(path, f, fields?.(v)));
+    return each(files, ctx, suffix, (f, _, i) => {
+      ctx.progress(
+        -1,
+        `Working on our server${files.length > 1 ? `, file ${i + 1} of ${files.length}` : ''}`,
+      );
+      return postFile(path, f, fields?.(v), ctx.signal);
+    });
   };
 const office = (accept: string, noun: string): FileEngine => ({
   accept,
@@ -696,7 +701,7 @@ export const pdfEngines: Record<string, FileEngine> = {
   },
 };
 const needText = (n: number) => {
-  if (!n) throw new UserError('This PDF has no text in it. It is probably a scan, so run OCR PDF first.');
+  if (!n) throw new UserError('This PDF has no text in it. It is probably a scan.', 'ocr-pdf');
 };
 async function withText<T>(
   file: File,

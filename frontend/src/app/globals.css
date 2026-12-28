@@ -1148,11 +1148,49 @@ input[type='range'] {
   border-radius: 16px;
   background: var(--well);
   cursor: pointer;
-  transition: border-color 0.15s;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
 }
 .drop:hover,
 .drop.over {
   border-color: var(--accent);
+}
+.drop.over {
+  background: color-mix(in oklab, var(--accent) 14%, var(--well));
+}
+/* A finger can't drop files. */
+@media (hover: none) {
+  .if-mouse {
+    display: none;
+  }
+}
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+fieldset:disabled {
+  opacity: 0.6;
+}
+.progress {
+  gap: 0.5rem;
+  outline: none;
+}
+.done {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  outline: none;
+}
+.done .icon {
+  color: var(--good);
+}
+.next {
+  margin-top: 0.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
 }
 .drop.slim {
   min-height: 64px;
@@ -1180,6 +1218,34 @@ input[type='range'] {
   border-radius: 12px;
   background: var(--well);
   border: 1px solid var(--line);
+}
+.files .handle {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 32px;
+  margin-inline: -0.6rem -0.4rem;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+}
+.files.sorting {
+  user-select: none;
+  cursor: grabbing;
+}
+.files.sorting li {
+  transition: transform 0.2s;
+}
+.files.sorting .held {
+  position: relative;
+  z-index: 1;
+  transition: none;
+  background: var(--glass-2);
+  border-color: var(--accent);
+  box-shadow: var(--shade-2);
+}
+.files.sorting .handle {
+  cursor: inherit;
 }
 .files .name {
   flex: 1;
@@ -1581,6 +1647,14 @@ del {
   }
   .files .name {
     flex-basis: calc(100% - 4rem);
+  }
+  .files .handle {
+    width: 44px;
+    min-height: 44px;
+    margin-inline: -0.75rem -0.5rem;
+  }
+  .files .handle ~ .name {
+    flex-basis: calc(100% - 7rem);
   }
   .files .name + .small {
     margin-right: auto;

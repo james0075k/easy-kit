@@ -2,8 +2,11 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Option, Values } from '@/engines/options';
 import { UserError } from '@/engines/options';
-import { download, formatBytes, takeOver, zip, type Output } from '@/lib/files';
+import { download, fits, formatBytes, formats, handOver, takeOver, zip, type Output } from '@/lib/files';
+import Link from 'next/link';
+import { usePageDrop } from './drop';
 import { FileIcon, Icon } from './Icon';
+import { NextTools } from './NextTools';
 
 export const errorText = (e: unknown) => {
   if (e instanceof UserError) return e.message;
@@ -139,6 +142,28 @@ export function OptionFields({
   );
 }
 
+const fixes: Record<string, string> = {
+  'unlock-pdf': 'Open Unlock PDF',
+  'repair-pdf': 'Open Repair PDF',
+  'ocr-pdf': 'Open OCR PDF',
+};
+/** The error in words, with a link to the tool that can fix it. The file goes along. */
+export function explain(e: unknown, files: File[]): ReactNode {
+  const text = errorText(e);
+  if (!(e instanceof UserError) || !e.tool) return text;
+  const slug = e.tool;
+  return (
+    <>
+      {text}{' '}
+      {files.length === 1 && (
+        <Link href={`/tools/${slug}`} onClick={() => handOver(files)}>
+          {fixes[slug]}
+        </Link>
+      )}
+      {files.length > 1 && <Link href={`/tools/${slug}`}>{fixes[slug]}</Link>}
+    </>
+  );
+}
 export function DropZone({
   accept,
   noun,
@@ -152,72 +177,108 @@ export function DropZone({
   slim?: boolean;
   onFiles: (f: File[]) => void;
 }) {
-  const [over, setOver] = useState(false),
+  const box = useRef<HTMLLabelElement>(null),
+    [bad, setBad] = useState(''),
     first = useRef(true);
   useEffect(() => {
     if (first.current && !slim) {
       first.current = false;
       const f = takeOver();
-      if (f.length) onFiles(multiple ? f : f.slice(0, 1));
+      if (f.length) take(multiple ? f : f.slice(0, 1));
     }
   });
-  const take = (l: FileList | null) => {
-    const f = [...(l ?? [])];
-    if (f.length) onFiles(multiple ? f : f.slice(0, 1));
-  };
+  function take(all: File[]) {
+    const good = all.filter((f) => fits(f, accept)),
+      wrong = all.length - good.length;
+    if (!all.length) return;
+    if (wrong)
+      setBad(
+        `${wrong === 1 ? `“${all.find((f) => !good.includes(f))!.name}” can’t` : `${wrong} of these files can’t`} be used here. This tool takes ${formats(accept)}.${good.length && multiple ? ' The rest were added.' : ''}`,
+      );
+    else if (!multiple && good.length > 1) setBad(`This tool works on one ${noun} at a time.`);
+    else setBad('');
+    if (good.length && (multiple || all.length === 1)) onFiles(good);
+  }
+  const over = usePageDrop(box, take);
+  const one = `a ${noun}`.replace(/^a (?=[AEIOU](?!S))/, 'an ');
   return (
-    <label
-      className={`drop${slim ? ' slim' : ''}${over ? ' over' : ''}`}
-      onDragOver={(e) => {
-        e.preventDefault();
-        setOver(true);
-      }}
-      onDragLeave={() => setOver(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        setOver(false);
-        take(e.dataTransfer.files);
-      }}
-    >
-      <input
-        className="sr"
-        type="file"
-        accept={accept}
-        multiple={multiple}
-        onChange={(e) => {
-          take(e.target.files);
-          e.target.value = '';
-        }}
-      />
-      {slim ? (
-        <>
-          <Icon name="plus" /> Add more
-        </>
-      ) : (
-        <>
-          <span style={{ fontSize: '1.9rem' }}>
-            <Icon name="upload" />
-          </span>
-          <strong>Choose {multiple ? `${noun}s` : `a ${noun}`.replace(/^a (?=[AEIOU](?!S))/, 'an ')}</strong>
-          <span className="muted">or drop {multiple ? 'them' : 'it'} here</span>
-        </>
-      )}
-    </label>
+    <>
+      <label ref={box} data-drop className={`drop${slim ? ' slim' : ''}${over ? ' over' : ''}`}>
+        <input
+          className="sr"
+          type="file"
+          accept={accept}
+          multiple={multiple}
+          onChange={(e) => {
+            take([...(e.target.files ?? [])]);
+            e.target.value = '';
+          }}
+        />
+        {slim ? (
+          <>
+            <Icon name={multiple ? 'plus' : 'refresh-cw'} />
+            {over ? 'Drop anywhere on the page' : multiple ? 'Add more' : `Use another ${noun}`}
+          </>
+        ) : (
+          <>
+            <span style={{ fontSize: '1.9rem' }}>
+              <Icon name="upload" />
+            </span>
+            <strong>{over ? 'Drop anywhere on the page' : `Choose ${multiple ? `${noun}s` : one}`}</strong>
+            <span className="muted if-mouse">
+              {over ? '\u00a0' : `or drop ${multiple ? 'them' : 'it'} here`}
+            </span>
+          </>
+        )}
+      </label>
+      <Problem>{bad}</Problem>
+    </>
   );
 }
-export function Progress({ value, label }: { value: number; label?: string }) {
+/** "Merge PDFs" becomes "Merging PDFs", so the button and the progress use the same words. */
+export const doing = (action: string) =>
+  action.replace(/^\S+/, (w) => w.replace(/(?<=^(Spli|Fli|Cro))([tp])$/, '$2$2').replace(/e$/, '') + 'ing');
+
+export function Progress({ value, label, onStop }: { value: number; label?: string; onStop?: () => void }) {
+  const box = useRef<HTMLDivElement>(null),
+    [slow, setSlow] = useState(false),
+    stoppable = !!onStop;
+  useEffect(() => {
+    // The button that started this has gone, so the keyboard carries on from here.
+    if (stoppable) box.current?.focus({ preventScroll: true });
+    const t = setTimeout(() => setSlow(true), 8000);
+    return () => clearTimeout(t);
+  }, [stoppable]);
+  const percent = value >= 0 ? Math.round(value * 100) : undefined;
   return (
-    <div className="stack" style={{ gap: '.4rem' }} role="status">
-      <span className="small">
-        {label ?? 'Working'}
-        {value >= 0 ? `, ${Math.round(value * 100)}%` : ''}
-      </span>
-      <div className="meter">
+    <div className="stack progress" ref={box} tabIndex={-1}>
+      <div className="row">
+        <span className="small grow">
+          <span role="status">{label ?? 'Working'}</span>
+          {percent === undefined ? '' : `, ${percent}%`}
+        </span>
+        {onStop && (
+          <button className="btn mini" onClick={onStop}>
+            Stop
+          </button>
+        )}
+      </div>
+      <div
+        className="meter"
+        role="progressbar"
+        aria-label={label ?? 'Working'}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+      >
         <i
           className={value < 0 ? 'wait' : ''}
           style={value >= 0 ? { transform: `scaleX(${value})` } : undefined}
         />
       </div>
+      <span className="small muted" role="status">
+        {slow ? 'Still working. Big files take longer, so keep this tab open.' : ''}
+      </span>
     </div>
   );
 }
@@ -225,13 +286,17 @@ export function Results({
   files,
   notes = [],
   onReset,
+  onBack,
 }: {
   files: Output[];
   notes?: string[];
   onReset: () => void;
+  /** Goes back with the files and settings still in place. */
+  onBack?: () => void;
 }) {
   const head = useRef<HTMLHeadingElement>(null),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [saved, setSaved] = useState(false);
   const urls = useMemo(
     () =>
       files.map((f) =>
@@ -243,9 +308,14 @@ export function Results({
     head.current?.focus();
     return () => urls.forEach((u) => u && URL.revokeObjectURL(u));
   }, [urls]);
+  const give = (f: Output) => {
+    download(f);
+    setSaved(true);
+  };
   return (
     <div className="stack">
-      <h2 ref={head} tabIndex={-1} style={{ outline: 'none' }}>
+      <h2 ref={head} tabIndex={-1} className="done">
+        <Icon name="check" />
         {files.length > 1 ? `Your ${files.length} files are ready` : 'Your file is ready'}
       </h2>
       {notes.map((n) => (
@@ -253,9 +323,23 @@ export function Results({
           {n}
         </p>
       ))}
+      <ul className="files">
+        {files.map((f, i) => (
+          <li key={f.name + i}>
+            {urls[i] ? <img src={urls[i]} alt="" draggable={false} /> : <FileIcon name={f.name} />}
+            <span className="name">{f.name}</span>
+            <span className="small muted">{formatBytes(f.blob.size)}</span>
+            {files.length > 1 && (
+              <button className="btn mini sq" aria-label={`Download ${f.name}`} onClick={() => give(f)}>
+                <Icon name="download" />
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
       <div className="row">
         {files.length === 1 ? (
-          <button className="btn main" onClick={() => download(files[0])}>
+          <button className="btn main" onClick={() => give(files[0])}>
             <Icon name="download" />
             Download
           </button>
@@ -266,7 +350,7 @@ export function Results({
             onClick={async () => {
               setBusy(true);
               try {
-                download(await zip(files, 'files.zip'));
+                give(await zip(files, 'files.zip'));
               } finally {
                 setBusy(false);
               }
@@ -276,23 +360,21 @@ export function Results({
             Download all as ZIP
           </button>
         )}
+        {onBack && (
+          <button className="btn" onClick={onBack}>
+            <Icon name="arrow-left" />
+            Change something
+          </button>
+        )}
         <button className="btn" onClick={onReset}>
           <Icon name="refresh-cw" />
           Start again
         </button>
       </div>
-      <ul className="files">
-        {files.map((f, i) => (
-          <li key={f.name + i}>
-            {urls[i] ? <img src={urls[i]} alt="" /> : <FileIcon name={f.name} />}
-            <span className="name">{f.name}</span>
-            <span className="small muted">{formatBytes(f.blob.size)}</span>
-            <button className="btn mini sq" aria-label={`Download ${f.name}`} onClick={() => download(f)}>
-              <Icon name="download" />
-            </button>
-          </li>
-        ))}
-      </ul>
+      <p className="small muted" role="status">
+        {saved ? 'The download has started. Look in your downloads folder.' : ''}
+      </p>
+      <NextTools files={files} />
     </div>
   );
 }

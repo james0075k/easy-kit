@@ -121,6 +121,7 @@ export default function CropRunner() {
     return (
       <Results
         files={out}
+        onBack={() => setOut(null)}
         onReset={() => {
           setOut(null);
           setSrc(null);

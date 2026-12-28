@@ -1,43 +1,25 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
-import { handOver } from '@/lib/files';
+import { handOver, kind } from '@/lib/files';
 import type { Tool } from '@/tools/types';
+import { usePageDrop } from './drop';
 import { useSearch } from './HeaderActions';
 import { Icon } from './Icon';
 import { ToolCard } from './ToolCard';
 
-const kind = (f: File): NonNullable<Tool['accepts']>[number] | null => {
-  const e = f.name.split('.').pop()!.toLowerCase();
-  return e === 'pdf'
-    ? 'pdf'
-    : e === 'ico'
-      ? 'ico'
-      : /^(docx?|odt|rtf)$/.test(e)
-        ? 'word'
-        : /^(xlsx?|ods)$/.test(e)
-          ? 'excel'
-          : /^(pptx?|odp)$/.test(e)
-            ? 'powerpoint'
-            : /^(srt|vtt)$/.test(e)
-              ? 'subtitle'
-              : f.type.startsWith('image/')
-                ? 'image'
-                : null;
-};
 /** Search by words, or drop a file and see only the tools that can open it. */
 export function HomeBar() {
   const router = useRouter(),
-    input = useRef<HTMLInputElement>(null);
+    input = useRef<HTMLInputElement>(null),
+    bar = useRef<HTMLDivElement>(null);
   const { query, setQuery, found } = useSearch();
-  const [over, setOver] = useState(false),
-    [files, setFiles] = useState<File[]>([]),
+  const [files, setFiles] = useState<File[]>([]),
     [fits, setFits] = useState<Tool[]>([]);
-  async function take(list: FileList | null) {
-    const f = [...(list ?? [])];
+  async function take(f: File[]) {
     if (!f.length) return;
-    const k = kind(f[0]),
-      { tools } = await import('@/tools/registry');
+    const k = kind(f[0].name, f[0].type),
+      { tools, takesMany } = await import('@/tools/registry');
     setQuery('');
     setFiles(f);
     setFits(
@@ -45,6 +27,7 @@ export function HomeBar() {
         ? tools.filter(
             (t) =>
               t.accepts?.includes(k) &&
+              (f.length === 1 || takesMany.has(t.slug)) &&
               !(
                 /^(jpg|png|webp)-to-/.test(t.slug) &&
                 !f[0].type.includes(t.slug.split('-')[0].replace('jpg', 'jpeg'))
@@ -53,22 +36,11 @@ export function HomeBar() {
         : [],
     );
   }
+  const over = usePageDrop(bar, (f) => void take(f));
   const list = files.length ? fits : found,
     open = files.length > 0 || !!query.trim();
   return (
-    <div
-      className={`bar glass${over ? ' over' : ''}`}
-      onDragOver={(e) => {
-        e.preventDefault();
-        setOver(true);
-      }}
-      onDragLeave={() => setOver(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        setOver(false);
-        void take(e.dataTransfer.files);
-      }}
-    >
+    <div ref={bar} data-drop className={`bar glass${over ? ' over' : ''}`}>
       <Icon name="search" />
       <input
         type="search"
@@ -84,7 +56,7 @@ export function HomeBar() {
             setFiles([]);
           }
         }}
-        placeholder="Try “pdf” or “kg to lb”"
+        placeholder={over ? 'Drop the file anywhere' : 'Try “pdf” or “kg to lb”'}
         aria-label="Search all tools"
       />
       <button
@@ -102,7 +74,7 @@ export function HomeBar() {
         multiple
         hidden
         onChange={(e) => {
-          void take(e.target.files);
+          void take([...(e.target.files ?? [])]);
           e.target.value = '';
         }}
       />

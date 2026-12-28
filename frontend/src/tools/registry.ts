@@ -1380,6 +1380,34 @@ export function related(tool: Tool, count = 6): Tool[] {
     .map(([, t]) => t);
 }
 
+/** Tools that take several files at once. A test checks this against the engines. */
+export const takesMany = new Set([
+  'merge-pdf',
+  'compress-pdf',
+  'jpg-to-pdf',
+  'add-page-numbers',
+  'add-watermark',
+  'protect-pdf',
+  'word-to-pdf',
+  'powerpoint-to-pdf',
+  'excel-to-pdf',
+  ...tools.filter((t) => t.category === 'image' && t.runner === 'files').map((t) => t.slug),
+]);
+const then: Partial<Record<NonNullable<Tool['accepts']>[number], string[]>> = {
+  pdf: ['compress-pdf', 'merge-pdf', 'add-page-numbers', 'protect-pdf', 'sign-pdf', 'pdf-to-word'],
+  image: ['image-compressor', 'image-resizer', 'image-cropper', 'jpg-to-pdf', 'image-converter'],
+};
+/** What to offer after `slug` has made `count` files of one kind. */
+export function nextTools(kind: keyof typeof then | null, count: number, slug: string): Tool[] {
+  // A file with a password can't be opened by the other tools.
+  if (!kind || slug === 'protect-pdf') return [];
+  const back = slug.split('-to-').reverse().join('-to-');
+  return (then[kind] ?? [])
+    .filter((s) => s !== slug && s !== back && (count === 1 || takesMany.has(s)))
+    .slice(0, 4)
+    .map((s) => getTool(s)!);
+}
+
 /** Small ranked search over names, keywords and descriptions. */
 export function search(query: string, limit = 12): Tool[] {
   const all = query.toLowerCase().split(/\s+/).filter(Boolean),

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { Tool } from '@/tools/types';
+import { useDropGuard } from './drop';
 import { Icon } from './Icon';
 import { ToolCard } from './ToolCard';
 
@@ -24,6 +25,7 @@ export function useSearch() {
 export function HeaderActions() {
   const box = useRef<HTMLDialogElement>(null),
     { query, setQuery, found } = useSearch();
+  useDropGuard();
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {

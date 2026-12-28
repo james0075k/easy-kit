@@ -1,10 +1,10 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { UserError } from '@/engines/options';
 import { postJson } from '@/lib/api';
 import { download } from '@/lib/files';
 import { Icon } from '../Icon';
-import { Copy, DropZone, errorText, Problem, Progress } from '../ui';
+import { Copy, DropZone, errorText, explain, Problem, Progress } from '../ui';
 
 /** The code marks the result's language, so Nepali gets its own number shapes and screen readers the right voice. */
 const langs: Record<string, string> = {
@@ -64,7 +64,7 @@ export default function AiRunner({ slug }: { slug: string }) {
     [outLang, setOutLang] = useState<string>(),
     [length, setLength] = useState('medium');
   const [busy, setBusy] = useState(''),
-    [bad, setBad] = useState(''),
+    [bad, setBad] = useState<ReactNode>(''),
     [out, setOut] = useState(''),
     stop = useRef<AbortController | null>(null);
   async function open([f]: File[]) {
@@ -78,15 +78,14 @@ export default function AiRunner({ slug }: { slug: string }) {
       const d = await view(f);
       try {
         const t = await plainText(d);
-        if (!t)
-          throw new UserError('This PDF has no text in it. It is probably a scan, so run OCR PDF first.');
+        if (!t) throw new UserError('This PDF has no text in it. It is probably a scan.', 'ocr-pdf');
         setText(t);
         setName(f.name);
       } finally {
         void d.loadingTask.destroy();
       }
     } catch (e) {
-      setBad(errorText(e));
+      setBad(explain(e, [f]));
     } finally {
       setBusy('');
     }

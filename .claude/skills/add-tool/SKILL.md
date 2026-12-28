@@ -18,7 +18,7 @@ description: Add a new tool to the EasyKit website, or change what an existing t
 
 3. **Add the registry row.** Slug is lowercase with hyphens and never changes once live. The description is one sentence that says what it does, because it is also the search description. Set `accepts` so that dropping a file on the home page suggests it. Set `runsOn: 'server'` if anything leaves the device. Write a `limit` if visitors could expect more than it does.
 4. **Write the engine.** Validate input and throw an `Error` whose message tells the visitor what to fix. Import heavy libraries with `await import()`. Use `ctx.progress` for slow work.
-5. **Icon.** Use a lucide name, `"JPG>PNG"` for a format pair, or `"HTML>minimize-2"` for a job done to one format. A new format needs a `.k-` colour in `globals.css`. No two tools in a category may share an icon. The sprite is rebuilt with `node scripts/build-sprite.mjs` and fails on unknown names.
+5. **Icon.** Use a lucide name, `"JPG>PNG"` for a format pair, or `"HTML>minimize-2"` for a job done to one format. A new format needs a `.k-` colour in `globals.css`. No two tools in a category may share an icon. A file tool that takes several files also goes in `takesMany`. The sprite is rebuilt with `node scripts/build-sprite.mjs` and fails on unknown names.
 6. **Page text.** Open the page and read the steps, questions and privacy line made by `content.ts`. Override them there if they don't fit this tool. Add a real worked example when it helps.
 7. **Tests.** Add known answers to `tests/engines.test.ts`. For file tools, add a test in `tests/e2e/files.spec.ts` that opens the saved file and checks its content, not only that a download happened. Page checks are automatic.
 

@@ -7,9 +7,10 @@ export const PDF = 'application/pdf';
 export const lib = () => import('@cantoo/pdf-lib');
 const locked = () =>
   new UserError(
-    'This PDF is locked with a password. Open Unlock PDF first, then come back with the unlocked file.',
+    'This PDF is locked with a password. Unlock it first, then come back with the unlocked file.',
+    'unlock-pdf',
   );
-const broken = () => new UserError('This PDF could not be read. It may be damaged, so try Repair PDF.');
+const broken = () => new UserError('This PDF could not be read. It may be damaged.', 'repair-pdf');
 
 /** Opens a PDF for changing. */
 export async function load(file: Blob, password?: string): Promise<PDFDocument> {

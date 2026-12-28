@@ -3,6 +3,8 @@ import type { Option, Values } from '../options.ts';
 export interface Ctx {
   progress: (done: number, label?: string) => void;
   note: (text: string) => void;
+  /** Fires when the visitor presses Stop. `progress` also throws then, which ends the work at the next step. */
+  signal?: AbortSignal;
 }
 export interface FileEngine {
   accept: string;

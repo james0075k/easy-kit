@@ -1,11 +1,11 @@
 'use client';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { copyPages, drawPage, load, parseRanges, save, view } from '@/engines/files/pdf-core';
 import { UserError } from '@/engines/options';
 import { baseName, type Output } from '@/lib/files';
 import { Icon } from '../Icon';
-import { DropZone, errorText, Problem, Progress, Results } from '../ui';
+import { doing, DropZone, errorText, explain, Problem, Progress, Results } from '../ui';
 
 interface Page {
   id: number;
@@ -75,7 +75,7 @@ export default function PagesRunner({ slug }: { slug: string }) {
     [doc, setDoc] = useState<PDFDocumentProxy | null>(null),
     [pages, setPages] = useState<Page[]>([]),
     [range, setRange] = useState('');
-  const [bad, setBad] = useState(''),
+  const [bad, setBad] = useState<ReactNode>(''),
     [busy, setBusy] = useState(false),
     [out, setOut] = useState<Output[] | null>(null),
     [drag, setDrag] = useState(-1);
@@ -94,11 +94,29 @@ export default function PagesRunner({ slug }: { slug: string }) {
       setDoc(d);
       setPages(Array.from({ length: d.numPages }, (_, i) => ({ id: i, at: i, turn: 0, on: false })));
     } catch (e) {
-      setBad(errorText(e));
+      setBad(explain(e, [f]));
     } finally {
       setBusy(false);
     }
   }
+  /** Buttons keep the keyboard focus when their page moves, and say where it went. */
+  const [said, setSaid] = useState(''),
+    grid = useRef<HTMLUListElement>(null),
+    focus = useRef<{ id: number; act: string } | null>(null);
+  useEffect(() => {
+    const f = focus.current;
+    focus.current = null;
+    if (!f) return;
+    const li = grid.current?.querySelector(`[data-id="${f.id}"]`),
+      b = (act: string) => li?.querySelector<HTMLButtonElement>(`[data-act=${act}]:not(:disabled)`);
+    (b(f.act) ?? b('earlier') ?? b('later'))?.focus();
+  }, [pages]);
+  const step = (i: number, act: 'earlier' | 'later') => {
+    const to = i + (act === 'earlier' ? -1 : 1);
+    focus.current = { id: pages[i].id, act };
+    move(i, to);
+    setSaid(`Page ${pages[i].at + 1} is now ${to + 1} of ${pages.length}.`);
+  };
   const move = (from: number, to: number) =>
     setPages((l) => {
       if (to < 0 || to >= l.length) return l;
@@ -154,7 +172,7 @@ export default function PagesRunner({ slug }: { slug: string }) {
     setPages([]);
     setRange('');
   };
-  if (out) return <Results files={out} onReset={reset} />;
+  if (out) return <Results files={out} onReset={reset} onBack={() => setOut(null)} />;
   if (!doc)
     return (
       <div className="stack">
@@ -192,10 +210,14 @@ export default function PagesRunner({ slug }: { slug: string }) {
           <input className="in" value={range} placeholder="1-3, 5" onChange={(e) => typed(e.target.value)} />
         </label>
       )}
-      <ul className="pages">
+      <p className="sr" role="status">
+        {said}
+      </p>
+      <ul className="pages" ref={grid}>
         {pages.map((p, i) => (
           <li
             key={p.id}
+            data-id={p.id}
             className={`page${p.on ? (slug === 'remove-pages' ? ' off' : ' on') : ''}${drag === i ? ' drag' : ''}`}
             draggable={sort}
             onDragStart={() => setDrag(i)}
@@ -233,8 +255,9 @@ export default function PagesRunner({ slug }: { slug: string }) {
                   <button
                     className="btn mini sq"
                     aria-label={`Move page ${p.at + 1} earlier`}
+                    data-act="earlier"
                     disabled={!i}
-                    onClick={() => move(i, i - 1)}
+                    onClick={() => step(i, 'earlier')}
                   >
                     <Icon name="arrow-left" />
                   </button>
@@ -250,17 +273,23 @@ export default function PagesRunner({ slug }: { slug: string }) {
                   <>
                     <button
                       className="btn mini sq"
+                      data-act="delete"
                       aria-label={`Delete page ${p.at + 1}`}
                       disabled={pages.length < 2}
-                      onClick={() => setPages((l) => l.filter((_, j) => j !== i))}
+                      onClick={() => {
+                        focus.current = { id: (pages[i + 1] ?? pages[i - 1]).id, act: 'delete' };
+                        setPages((l) => l.filter((_, j) => j !== i));
+                        setSaid(`Page ${p.at + 1} was deleted.`);
+                      }}
                     >
                       <Icon name="trash-2" />
                     </button>
                     <button
                       className="btn mini sq"
                       aria-label={`Move page ${p.at + 1} later`}
+                      data-act="later"
                       disabled={i === pages.length - 1}
-                      onClick={() => move(i, i + 1)}
+                      onClick={() => step(i, 'later')}
                     >
                       <Icon name="arrow-right" />
                     </button>
@@ -272,7 +301,7 @@ export default function PagesRunner({ slug }: { slug: string }) {
         ))}
       </ul>
       {busy ? (
-        <Progress value={-1} />
+        <Progress value={-1} label={doing(t.action)} />
       ) : (
         <div className="row">
           <button className="btn main" onClick={() => void go()}>

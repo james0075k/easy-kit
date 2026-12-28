@@ -30,9 +30,14 @@ export const postJson = (path: string, body: unknown, signal?: AbortSignal) =>
     body: JSON.stringify(body),
     signal,
   });
-export async function postFile(path: string, file: File, fields: Record<string, string> = {}): Promise<Blob> {
+export async function postFile(
+  path: string,
+  file: File,
+  fields: Record<string, string> = {},
+  signal?: AbortSignal,
+): Promise<Blob> {
   const form = new FormData();
   for (const [k, v] of Object.entries(fields)) form.append(k, v);
   form.append('file', file);
-  return (await api(path, { method: 'POST', body: form })).blob();
+  return (await api(path, { method: 'POST', body: form, signal })).blob();
 }

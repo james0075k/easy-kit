@@ -6,7 +6,10 @@ import { age, calcEngines, loan } from '../src/engines/calc';
 import { textEngines } from '../src/engines/text';
 import { hex, md5, phpass } from '../src/engines/text/hash';
 import { convertUnit, formatNumber, unitGroups } from '../src/engines/units';
-import { getTool, search, tools } from '../src/tools/registry';
+import { fits, formats, kind } from '../src/lib/files';
+import { imageEngines } from '../src/engines/files/image';
+import { pdfEngines } from '../src/engines/files/pdf';
+import { getTool, nextTools, search, takesMany, tools } from '../src/tools/registry';
 
 const run = async (slug: string, input?: string, v = {}) => {
   const e = textEngines[slug];
@@ -198,5 +201,33 @@ describe('tool icons', () => {
   it('gives no two tools of one kind the same icon', () => {
     const seen = tools.map((t) => `${t.category} ${t.icon}`);
     expect(seen.filter((s, i) => seen.indexOf(s) !== i)).toEqual([]);
+  });
+});
+
+describe('passing files on', () => {
+  const engines = { ...pdfEngines, ...imageEngines };
+  it('knows which tools take several files', () => {
+    const many = Object.keys(engines).filter((k) => engines[k].multiple);
+    expect([...takesMany].sort()).toEqual(many.sort());
+  });
+  it('only offers tools that can open the result', () => {
+    for (const k of ['pdf', 'image'] as const)
+      for (const n of [1, 3])
+        for (const t of nextTools(k, n, '')) {
+          expect(t.accepts, t.slug).toContain(k);
+          if (n > 1) expect(takesMany.has(t.slug), t.slug).toBe(true);
+        }
+    expect(nextTools('pdf', 1, 'protect-pdf')).toEqual([]);
+    expect(nextTools('pdf', 1, 'word-to-pdf').map((t) => t.slug)).not.toContain('pdf-to-word');
+  });
+  it('checks dropped files against the accepted types', () => {
+    const f = (name: string, type = '') => new File(['x'], name, { type });
+    expect(fits(f('A.PDF'), '.pdf,application/pdf')).toBe(true);
+    expect(fits(f('a.txt', 'text/plain'), '.pdf,application/pdf')).toBe(false);
+    expect(fits(f('a.heic'), 'image/*')).toBe(true);
+    expect(fits(f('a.jpg', 'image/jpeg'), 'image/jpeg,image/png')).toBe(true);
+    expect(formats('.pdf,application/pdf')).toBe('PDF files');
+    expect(formats('image/jpeg,image/png,image/gif')).toBe('JPG, PNG and GIF files');
+    expect(kind('a.docx')).toBe('word');
   });
 });

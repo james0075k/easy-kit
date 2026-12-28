@@ -1,11 +1,11 @@
 'use client';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
-import { useCallback, useEffect, useRef, useState, type PointerEvent as PE } from 'react';
+import { useCallback, useEffect, useRef, useState, type PointerEvent as PE, type ReactNode } from 'react';
 import { drawPage, view } from '@/engines/files/pdf-core';
 import { editors, readFields, type Field, type Obj, type ObjType } from '@/engines/files/pdf-edit';
 import { baseName, type Output } from '@/lib/files';
 import { Icon } from '../Icon';
-import { DropZone, errorText, Problem, Progress, Results } from '../ui';
+import { DropZone, errorText, explain, Problem, Progress, Results } from '../ui';
 import SignaturePad from './SignaturePad';
 
 type Tool = ObjType | 'select';
@@ -46,7 +46,7 @@ export default function EditorRunner({ slug }: { slug: string }) {
     [all, setAll] = useState(true),
     [sign, setSign] = useState(false);
   const [busy, setBusy] = useState(''),
-    [bad, setBad] = useState(''),
+    [bad, setBad] = useState<ReactNode>(''),
     [out, setOut] = useState<Output[] | null>(null);
   useEffect(
     () => () => {
@@ -141,7 +141,7 @@ export default function EditorRunner({ slug }: { slug: string }) {
       setPast([]);
       if (e.sign) setSign(true);
     } catch (x) {
-      setBad(errorText(x));
+      setBad(explain(x, [f]));
     } finally {
       setBusy('');
     }
@@ -323,7 +323,7 @@ export default function EditorRunner({ slug }: { slug: string }) {
     setObjs([]);
     setSel(0);
   };
-  if (out) return <Results files={out} onReset={reset} />;
+  if (out) return <Results files={out} onReset={reset} onBack={() => setOut(null)} />;
   if (!doc)
     return (
       <div className="stack">

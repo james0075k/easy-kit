@@ -11,4 +11,12 @@ export type Option = When & { id: string; label: string } & (
 export const defaults = (options: Option[] = []): Values =>
   Object.fromEntries(options.map((o) => [o.id, o.default]));
 /** An error whose message is safe and useful to show to a visitor. */
-export class UserError extends Error {}
+export class UserError extends Error {
+  /** `tool` is the slug of a tool that can fix the problem. The message then links to it. */
+  constructor(
+    message: string,
+    readonly tool?: string,
+  ) {
+    super(message);
+  }
+}
