@@ -6,13 +6,15 @@
   color-scheme: light;
   --bg: #dfebe6;
   --ink: #0b211b;
-  --muted: #3a544d;
+  --muted: #365049;
   --line: rgb(11 60 48 / 0.15);
-  --glass: rgb(255 255 255 / 0.5);
+  --glass: rgb(255 255 255 / 0.4);
   --glass-2: rgb(255 255 255 / 0.74);
   --well: rgb(255 255 255 / 0.62);
-  --edge: rgb(255 255 255 / 0.9);
-  --shade: 0 1px 1px rgb(10 50 40 / 0.05), 0 12px 32px -14px rgb(10 50 40 / 0.28);
+  --edge: #fff;
+  --edge-2: rgb(255 255 255 / 0.6);
+  --shade: 0 2px 3px rgb(10 50 40 / 0.07), 0 18px 34px -22px rgb(10 50 40 / 0.34);
+  --shade-2: 0 2px 4px rgb(10 50 40 / 0.08), 0 26px 54px -18px rgb(10 50 40 / 0.46);
   --accent: #0a6350;
   --accent-ink: #fff;
   --good: #0b7a4b;
@@ -21,6 +23,7 @@
   --sky: #b4dcf4;
   --leaf: #b5e6cd;
   --beam: rgb(255 255 255 / 0.5);
+  --blur: 12px;
   --blend: multiply;
   --plate: 0.6;
   --sans: 'Mona Sans Variable', system-ui, 'Noto Sans', sans-serif;
@@ -33,13 +36,15 @@
   color-scheme: dark;
   --bg: #06110e;
   --ink: #e8f5f0;
-  --muted: #a0bab2;
+  --muted: #a9c2ba;
   --line: rgb(176 240 220 / 0.16);
-  --glass: rgb(170 230 212 / 0.075);
+  --glass: rgb(170 230 212 / 0.06);
   --glass-2: rgb(16 38 32 / 0.82);
   --well: rgb(0 0 0 / 0.26);
-  --edge: rgb(200 255 238 / 0.2);
-  --shade: 0 16px 40px -18px rgb(0 0 0 / 0.75);
+  --edge: rgb(200 255 238 / 0.34);
+  --edge-2: rgb(200 255 238 / 0.13);
+  --shade: 0 2px 3px rgb(0 0 0 / 0.3), 0 20px 44px -18px rgb(0 0 0 / 0.8);
+  --shade-2: 0 2px 4px rgb(0 0 0 / 0.4), 0 28px 60px -18px rgb(0 0 0 / 0.95);
   --accent: #8ae8ce;
   --accent-ink: #04231a;
   --good: #7fe0ae;
@@ -103,29 +108,85 @@ body {
   font: 400 1rem/1.6 var(--sans);
   -webkit-font-smoothing: antialiased;
 }
-/* Daylight through a window. The hard edges of the beams are what makes the frosted panels read as glass. */
-body::before {
-  content: '';
+/* Daylight through a window. The hard edges of the beams are what makes the frosted panels read as glass.
+   The glow and the beams are two sheets, each larger than the screen. They only ever move by transform, so
+   the browser slides finished pictures and never paints them again. */
+.light {
   position: fixed;
   inset: 0;
   z-index: -1;
+  overflow: hidden;
+  contain: strict;
   pointer-events: none;
-  background:
-    linear-gradient(
-      112deg,
-      transparent 18%,
-      var(--beam) 18% 27%,
-      transparent 27% 28.5%,
-      var(--beam) 28.5% 43%,
-      transparent 43% 61%,
-      var(--beam) 61% 66%,
-      transparent 66% 67%,
-      var(--beam) 67% 80%,
-      transparent 80%
-    ),
-    radial-gradient(60vw 60vw at 92% -6%, var(--sun), transparent 65%),
-    radial-gradient(56vw 56vw at -6% 28%, var(--sky), transparent 66%),
-    radial-gradient(70vw 60vw at 72% 104%, var(--leaf), transparent 68%), var(--bg);
+  --rays: linear-gradient(
+    112deg,
+    transparent 18%,
+    var(--beam) 18% 27%,
+    transparent 27% 28.5%,
+    var(--beam) 28.5% 43%,
+    transparent 43% 61%,
+    var(--beam) 61% 66%,
+    transparent 66% 67%,
+    var(--beam) 67% 80%,
+    transparent 80%
+  );
+  --glow:
+    radial-gradient(60vw 60vw at 90% 0%, var(--sun), transparent 65%),
+    radial-gradient(56vw 56vw at 0% 30%, var(--sky), transparent 66%),
+    radial-gradient(70vw 60vw at 70% 98%, var(--leaf), transparent 68%), var(--bg);
+}
+.light i {
+  position: absolute;
+  inset: -6vh -5vw;
+  will-change: transform;
+  /* The pointer sets --px and --py, from -1 to 1. See components/Light.tsx. */
+  translate: calc(var(--px, 0) * var(--reach)) calc(var(--py, 0) * var(--reach));
+  transition: translate 0.4s ease-out;
+}
+.light .glow {
+  --reach: -1.4vw;
+  --from: translateY(-3vh);
+  --to: translateY(3vh);
+  background: var(--glow);
+}
+.light .beams {
+  --reach: 2vw;
+  --from: translateX(3vw);
+  --to: translateX(-3vw);
+  background: var(--rays);
+}
+/* Scrolling moves the light without any script. Browsers that can't do this keep it still. */
+@supports (animation-timeline: scroll()) {
+  .light i {
+    animation: drift linear both;
+    animation-timeline: scroll(root);
+  }
+}
+/* Phones and tablets get one solid sheet that stays put. Measured without a graphics card, moving it cost 10 to
+   15% of the frames, and the panes already slide across the beams as the page scrolls. */
+@media (hover: none), (max-width: 900px) {
+  /* A wider blur is the faster one: browsers work it out on a shrunken copy. 12px and 8px both measured slower. */
+  :root {
+    --blur: 18px;
+  }
+  .light .glow {
+    background: var(--rays), var(--glow);
+  }
+  .light .beams {
+    display: none;
+  }
+  .light i {
+    animation: none;
+    will-change: auto;
+  }
+}
+@keyframes drift {
+  from {
+    transform: var(--from);
+  }
+  to {
+    transform: var(--to);
+  }
 }
 h1,
 h2,
@@ -244,11 +305,14 @@ main {
   background: var(--glass);
   border: 1px solid var(--line);
   border-radius: var(--r);
+  /* Bright where the light comes in, softer where it leaves. Plain shadows, because a mask costs phones an
+     extra drawing pass for every panel. */
   box-shadow:
-    inset 0 1px 0 var(--edge),
+    inset 1px 1px 0 var(--edge),
+    inset -1px -1px 0 var(--edge-2),
     var(--shade);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
-  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(1.6);
+  backdrop-filter: blur(var(--blur)) saturate(1.6);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass {
@@ -260,6 +324,9 @@ main {
     background: var(--glass-2);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+  .light {
+    --rays: linear-gradient(transparent, transparent);
   }
 }
 
@@ -275,6 +342,10 @@ main {
   padding: 0.5rem 0.6rem 0.5rem 1rem;
   /* The page scrolls underneath, so this needs the denser glass. */
   background: var(--glass-2);
+  box-shadow:
+    inset 1px 1px 0 var(--edge),
+    inset -1px -1px 0 var(--edge-2),
+    var(--shade-2);
 }
 .brand {
   display: flex;
@@ -671,6 +742,7 @@ input[type='range'] {
   position: absolute;
   inset: calc(100% + 0.5rem) 0 auto;
   background: var(--glass-2);
+  box-shadow: var(--shade-2);
   padding: 0.6rem;
   max-height: min(60vh, 460px);
   overflow: auto;
@@ -1369,6 +1441,11 @@ del {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .light i {
+    animation: none;
+    translate: none;
+    will-change: auto;
   }
 }
 /* Very small phones have no room for the link. The footer and the home page still lead to every tool. */

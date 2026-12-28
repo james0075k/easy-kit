@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { HeaderActions } from '@/components/HeaderActions';
 import { Logo } from '@/components/Icon';
+import { Light } from '@/components/Light';
 import { site } from '@/site.config';
 import { categories } from '@/tools/registry';
 import './globals.css';
@@ -38,6 +39,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <a className="skip" href="#main">
           Skip to content
         </a>
+        <Light />
         <header className="wrap top glass">
           <Link className="brand" href="/">
             <Logo />

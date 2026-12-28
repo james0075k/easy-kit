@@ -18,6 +18,9 @@ Two diagonal beams of light cross the page. Panels are panes of glass above them
 ## Glass that stays readable
 
 - Blur is costly. Put it on a few large panels, never on list items or cards inside a panel.
+- The light is `.light` in `globals.css`, moved by `components/Light.tsx` and by scrolling. It moves by `transform` and `translate` only. It stays still on phones and for reduced motion, because moving it slows scrolling there.
+- `--blur` is 12px on computers and 18px on phones. Don't lower it on phones: smaller blurs measured slower there.
+- Draw bright edges with `--edge` and `--edge-2` as inner shadows. Don't use masks on panels: each one costs an extra drawing pass.
 - Never stack glass on glass. Inside a panel use `--well`.
 - Text needs 4.5:1 contrast against the lightest and darkest thing that can pass behind it. Check both themes.
 - Keep the fallbacks for `prefers-reduced-transparency` and for browsers without `backdrop-filter`.
@@ -28,7 +31,7 @@ Each tool icon is two overlapping plates: a tinted one behind and clear glass in
 
 ## Interaction
 
-- Motion answers an action. Keep it to 150 to 250 ms and `transform` or `opacity`. Nothing loops except progress. Respect `prefers-reduced-motion`.
+- Motion answers an action. Keep it to 150 to 250 ms and `transform` or `opacity`. Nothing loops except progress. The light behind the panes is the one exception to the timing: it glides over 400 ms. Respect `prefers-reduced-motion`.
 - Buttons name the result ("Merge PDFs"), and the same words appear in the progress and result.
 - Everything works by keyboard with a visible focus ring. Dragging always has a button that does the same.
 - Targets are at least 44px on phones. Errors sit next to the cause and say how to fix it.

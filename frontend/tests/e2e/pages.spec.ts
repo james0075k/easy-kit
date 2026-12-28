@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { put, samplePdf } from './fixtures';
 import { customSlugs } from './custom-slugs';
 import { tools } from '../../src/tools/registry';
@@ -162,4 +162,55 @@ test('a phone can reach the full list from the header, and jump within it', asyn
     .getByRole('link', { name: /Calculators/ })
     .click();
   await expect(page.getByRole('heading', { name: 'Calculators' })).toBeInViewport();
+});
+
+const place = (page: Page, sheet: string) =>
+  page.locator(`.light .${sheet}`).evaluate((e) => {
+    const r = e.getBoundingClientRect();
+    return { x: r.x, y: r.y, right: r.right - innerWidth, bottom: r.bottom - innerHeight };
+  });
+test('the light follows the page and the pointer, and always covers the screen', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  const start = await place(page, 'beams');
+  for (const [x, y] of [
+    [1, 1],
+    [1279, 719],
+  ]) {
+    await page.mouse.move(x, y);
+    await expect.poll(async () => Math.abs((await place(page, 'beams')).x - start.x)).toBeGreaterThan(10);
+    for (const s of ['glow', 'beams']) {
+      const r = await place(page, s);
+      expect(Math.max(r.x, r.y)).toBeLessThanOrEqual(0);
+      expect(Math.min(r.right, r.bottom)).toBeGreaterThanOrEqual(0);
+    }
+  }
+  const before = await place(page, 'beams');
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await expect.poll(async () => (await place(page, 'beams')).x).toBeLessThan(before.x - 10);
+  for (const s of ['glow', 'beams']) {
+    const r = await place(page, s);
+    expect(Math.max(r.x, r.y)).toBeLessThanOrEqual(0);
+    expect(Math.min(r.right, r.bottom)).toBeGreaterThanOrEqual(0);
+  }
+});
+test('the light stays still for people who ask for less motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  const start = await place(page, 'beams');
+  await page.mouse.move(1279, 719);
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await page.waitForTimeout(400);
+  expect(await place(page, 'beams')).toEqual(start);
+});
+test('the light stays still on a phone, where moving it would slow scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('.light .beams')).toBeHidden();
+  const start = await place(page, 'glow');
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await page.waitForTimeout(400);
+  expect(await place(page, 'glow')).toEqual(start);
 });
