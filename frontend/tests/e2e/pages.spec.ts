@@ -255,3 +255,34 @@ test('a translation is marked with its language', async ({ page }) => {
   await expect(out).toHaveAttribute('lang', 'ne');
   await expect(out.getByRole('heading', { name: 'नमस्ते ५८' })).toHaveCSS('letter-spacing', /^(0px|normal)$/);
 });
+test('every kind of page has a share picture of the right size', async ({ page, request }) => {
+  const seen = new Set<string>();
+  for (const path of ['/', '/tools', '/about', '/category/pdf', '/tools/merge-pdf', '/tools/pdf-to-word']) {
+    await page.goto(path);
+    const url = await page.locator('meta[property="og:image"]').first().getAttribute('content');
+    const res = await request.get(new URL(url!).pathname + new URL(url!).search),
+      png = await res.body();
+    expect(res.headers()['content-type'], path).toBe('image/png');
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)], path).toEqual([1200, 630]);
+    // Some chat apps skip pictures over 300 kB.
+    expect(png.length, path).toBeLessThan(300_000);
+    seen.add(png.toString('base64'));
+  }
+  // The home page, "All tools" and "About" share one. The others have their own.
+  expect(seen.size).toBe(4);
+});
+test('a missing page says so and offers a way on', async ({ page }) => {
+  const res = await page.goto('/no-such-page');
+  expect(res!.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('That page is not here');
+  await expect(page.locator('main .art')).toBeVisible();
+  await page.locator('main').getByRole('link', { name: 'all tools' }).click();
+  await expect(page).toHaveURL(/\/tools$/);
+});
+test('a search with no match says so', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('searchbox', { name: 'Search all tools' }).fill('zzqq');
+  await expect(page.locator('.drop-list')).toContainText('No tool matches that');
+  await expect(page.locator('.drop-list .art')).toBeVisible();
+});

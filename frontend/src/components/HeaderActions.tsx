@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { Tool } from '@/tools/types';
+import { Art } from './Art';
 import { useDropGuard } from './drop';
 import { Icon } from './Icon';
 import { ToolCard } from './ToolCard';
@@ -92,6 +93,7 @@ export function HeaderActions() {
               <ToolCard key={t.slug} tool={t} onClick={close} />
             ))}
           </div>
+          {!!query.trim() && !found.length && <Art name="none" small />}
           <p className="muted small" role="status">
             {query.trim() && !found.length
               ? 'No tool matches that. Try another word, such as “resize” or “json”.'

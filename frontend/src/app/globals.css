@@ -924,9 +924,10 @@ input[type='range'] {
   color: var(--muted);
 }
 .drop-list {
+  /* Solid: glass inside glass gets no blur, so the words behind would show through. */
+  background: linear-gradient(var(--glass-2), var(--glass-2)) var(--bg);
   position: absolute;
   inset: calc(100% + 0.5rem) 0 auto;
-  background: var(--glass-2);
   box-shadow: var(--shade-2);
   padding: 0.6rem;
   max-height: min(60vh, 460px);
@@ -1133,6 +1134,81 @@ input[type='range'] {
 .side .tool {
   padding: 0.5rem;
   background: none;
+}
+
+/* Pictures for empty places, in the two colours of the logo. The shapes are in components/Art.tsx. */
+.art {
+  --one: #0f9f8d;
+  --two: #e8950c;
+  width: 132px;
+  height: 100px;
+  flex: none;
+  overflow: visible;
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.small-art {
+  width: 106px;
+  height: 80px;
+  display: block;
+  margin: 0.5rem auto;
+}
+.art .one {
+  fill: var(--one);
+}
+.art .two {
+  fill: var(--two);
+}
+.art .on {
+  stroke: #fff;
+}
+.art .glass-plate {
+  fill: color-mix(in oklab, var(--one) 13%, rgb(255 255 255 / 0.8));
+  stroke: color-mix(in oklab, var(--one) 76%, black);
+  stroke-width: 3;
+}
+[data-theme='dark'] .art .glass-plate {
+  stroke: #fff;
+}
+.art .ink {
+  stroke: color-mix(in oklab, var(--one) 58%, black);
+}
+.art .thick {
+  stroke: var(--ink);
+  stroke-width: 9;
+}
+.art .gap {
+  stroke: var(--muted);
+  stroke-width: 3;
+  stroke-dasharray: 7 8;
+}
+.art .fall {
+  transition: transform 0.2s;
+}
+.drop:hover .fall {
+  transform: translateY(4px);
+}
+.drop.over .fall {
+  transform: translateY(12px);
+}
+.blank {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 2.25rem;
+  padding-block: 2rem 2.25rem;
+}
+.blank .art {
+  width: 210px;
+  height: 160px;
+}
+.blank > div {
+  flex: 1 1 18rem;
+}
+.blank .muted {
+  margin-top: 0.8rem;
 }
 
 /* 10. Runners */

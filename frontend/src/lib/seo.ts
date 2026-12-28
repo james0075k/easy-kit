@@ -4,12 +4,22 @@ import { getCategory } from '../tools/registry';
 import type { Tool } from '../tools/types';
 import { site } from '../site.config';
 
-export function pageMeta(title: string, description: string, path: string): Metadata {
+/** Set `ownPicture` when the page has an opengraph-image file. A picture named here would replace it. */
+export function pageMeta(title: string, description: string, path: string, ownPicture = false): Metadata {
   return {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { title, description, url: path, type: 'website', siteName: site.name },
+    openGraph: {
+      title,
+      description,
+      url: path,
+      type: 'website',
+      siteName: site.name,
+      ...(ownPicture
+        ? {}
+        : { images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: site.name }] }),
+    },
     twitter: { card: 'summary_large_image', title, description },
   };
 }

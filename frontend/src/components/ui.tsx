@@ -4,6 +4,7 @@ import type { Option, Values } from '@/engines/options';
 import { UserError } from '@/engines/options';
 import { download, fits, formatBytes, formats, handOver, takeOver, zip, type Output } from '@/lib/files';
 import Link from 'next/link';
+import { Art } from './Art';
 import { usePageDrop } from './drop';
 import { FileIcon, Icon } from './Icon';
 import { NextTools } from './NextTools';
@@ -221,9 +222,7 @@ export function DropZone({
           </>
         ) : (
           <>
-            <span style={{ fontSize: '1.9rem' }}>
-              <Icon name="upload" />
-            </span>
+            <Art name="drop" />
             <strong>{over ? 'Drop anywhere on the page' : `Choose ${multiple ? `${noun}s` : one}`}</strong>
             <span className="muted if-mouse">
               {over ? '\u00a0' : `or drop ${multiple ? 'them' : 'it'} here`}

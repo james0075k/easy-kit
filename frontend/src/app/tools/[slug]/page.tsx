@@ -13,7 +13,7 @@ export const dynamicParams = false;
 export const generateStaticParams = () => tools.map((t) => ({ slug: t.slug }));
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = getTool((await params).slug)!;
-  return pageMeta(toolTitle(t), `${t.description} Free, with no account needed.`, `/tools/${t.slug}`);
+  return pageMeta(toolTitle(t), `${t.description} Free, with no account needed.`, `/tools/${t.slug}`, true);
 }
 export default async function ToolPage({ params }: Props) {
   const t = getTool((await params).slug);

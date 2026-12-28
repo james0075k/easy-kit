@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { handOver, kind } from '@/lib/files';
 import type { Tool } from '@/tools/types';
+import { Art } from './Art';
 import { usePageDrop } from './drop';
 import { useSearch } from './HeaderActions';
 import { Icon } from './Icon';
@@ -110,6 +111,7 @@ export function HomeBar() {
               <Icon name="x" />
             </button>
           </p>
+          {!list.length && <Art name="none" small />}
           <div className="tools">
             {list.map((t) => (
               <ToolCard

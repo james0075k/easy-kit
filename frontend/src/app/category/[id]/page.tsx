@@ -14,6 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     `${c.name}, free online`,
     `${c.description} ${toolsIn(c.id).length} free tools, no account needed.`,
     `/category/${c.id}`,
+    true,
   );
 }
 export default async function CategoryPage({ params }: Props) {

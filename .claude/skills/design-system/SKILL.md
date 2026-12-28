@@ -39,6 +39,11 @@ Every file type has its own colour (`.k-pdf`, `.k-doc` and so on in `globals.css
 
 Use `<Icon>`, `<ToolIcon>` and `<FileIcon>` rather than new SVG files, so that weight and size stay equal.
 
+## Pictures
+
+- Empty places, the 404 page and the error page use `<Art>`: the same plates, in the two logo colours. Always say the same thing in words beside it.
+- Share images come from `frontend/src/app/og.tsx`, which reads the icon from the sprite and the colours from `globals.css`. Keep them to an icon, a name and one line, readable at 300px wide and in the middle for square crops. Look at a long name before you finish. A page without its own `opengraph-image` file gets the site's picture through `pageMeta`.
+
 ## Interaction
 
 - Motion answers an action. Keep it to 150 to 250 ms and `transform` or `opacity`. Nothing loops except progress. The light behind the panes is the one exception to the timing: it glides over 400 ms. Respect `prefers-reduced-motion`.
