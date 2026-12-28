@@ -40,6 +40,8 @@ export async function view(file: Blob): Promise<PDFDocumentProxy> {
     standardFontDataUrl: '/pdfjs/standard_fonts/',
     wasmUrl: '/pdfjs/wasm/',
     iccUrl: '/pdfjs/iccs/',
+    // Without this, pdf.js hides the font names, which are how we know what is bold or italic.
+    fontExtraProperties: true,
   });
   try {
     return await task.promise;

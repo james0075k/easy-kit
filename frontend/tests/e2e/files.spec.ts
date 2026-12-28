@@ -1,6 +1,6 @@
 import { inflateSync } from 'node:zlib';
 import { expect, test } from '@playwright/test';
-import { PDFDocument } from '@cantoo/pdf-lib';
+import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
 import { unzipSync, strFromU8 } from 'fflate';
 import { formPdf, photo, put, readPdf, ready, samplePdf, saveFile, turnedPdf } from './fixtures';
 
@@ -185,6 +185,28 @@ test('PDF to Word, Excel, PowerPoint and Markdown', async ({ page }) => {
   expect((await run('pdf-to-markdown', 'Convert to Markdown')).data.toString()).toContain(
     '# Alpha heading 1',
   );
+});
+test('bold and italic words stay bold and italic', async ({ page }) => {
+  const d = await PDFDocument.create(),
+    p = d.addPage([400, 400]);
+  let x = 40;
+  for (const [text, font] of [
+    ['Please ', StandardFonts.Helvetica],
+    ['reply now ', StandardFonts.HelveticaBold],
+    ['or call ', StandardFonts.Helvetica],
+    ['the office', StandardFonts.HelveticaOblique],
+  ] as const) {
+    const f = await d.embedFont(font);
+    p.drawText(text, { x, y: 300, size: 12, font: f });
+    x += f.widthOfTextAtSize(text, 12);
+  }
+  await open(page, 'pdf-to-word');
+  await put(page, { name: 'a.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await d.save()) });
+  await go(page, 'Convert to Word');
+  const doc = strFromU8(unzipSync(new Uint8Array((await saveFile(page)).data))['word/document.xml']);
+  expect(doc).toMatch(/<w:b\/>(?:(?!<\/w:r>).)*reply now/);
+  expect(doc).toMatch(/<w:i\/>(?:(?!<\/w:r>).)*the office/);
+  expect(doc).not.toMatch(/<w:b\/>(?:(?!<\/w:r>).)*Please/);
 });
 const drag = async (page: import('@playwright/test').Page, a: [number, number], b: [number, number]) => {
   const s = page.locator('.sheet');
