@@ -1,6 +1,6 @@
 ---
 name: deploy
-description: Release Clearkit to production or prepare a release. Use for hosting, domains, environment variables, launch checks and rollbacks.
+description: Release EasyKit to production or prepare a release. Use for hosting, domains, environment variables, launch checks and rollbacks.
 ---
 
 # Deploy

@@ -1,6 +1,6 @@
 ---
-name: security-review-clearkit
-description: Security and privacy checks specific to Clearkit. Use before a release and for any change to uploads, URL fetching, external programs, AI, headers or logging.
+name: security-review-easykit
+description: Security and privacy checks specific to EasyKit. Use before a release and for any change to uploads, URL fetching, external programs, AI, headers or logging.
 ---
 
 # Security and privacy review

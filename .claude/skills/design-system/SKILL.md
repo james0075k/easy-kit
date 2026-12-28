@@ -1,6 +1,6 @@
 ---
 name: design-system
-description: Clearkit's look and interaction rules. Use for any visual change, such as layout, colour, fonts, icons, glass effects, animation, or a new component.
+description: EasyKit's look and interaction rules. Use for any visual change, such as layout, colour, fonts, icons, glass effects, animation, or a new component.
 ---
 
 # The look: sheets of glass in daylight

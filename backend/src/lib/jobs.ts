@@ -29,7 +29,7 @@ export class Queue {
 }
 /** A private folder that is always deleted afterwards, whether the job works or not. */
 export async function withFolder<T>(job: (dir: string) => Promise<T>): Promise<T> {
-  const dir = await mkdtemp(join(tmpdir(), 'clearkit-'));
+  const dir = await mkdtemp(join(tmpdir(), 'easykit-'));
   try {
     return await job(dir);
   } finally {

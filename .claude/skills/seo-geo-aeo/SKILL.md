@@ -1,6 +1,6 @@
 ---
 name: seo-geo-aeo
-description: Search and AI-answer visibility for Clearkit. Use for titles, descriptions, structured data, internal links, sitemap, page copy, Core Web Vitals, or ranking questions.
+description: Search and AI-answer visibility for EasyKit. Use for titles, descriptions, structured data, internal links, sitemap, page copy, Core Web Vitals, or ranking questions.
 ---
 
 # Being found in search and in AI answers

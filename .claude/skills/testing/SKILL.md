@@ -1,6 +1,6 @@
 ---
 name: testing
-description: How to test Clearkit. Use when adding tests, fixing a failing test, checking a release, or deciding what a change needs.
+description: How to test EasyKit. Use when adding tests, fixing a failing test, checking a release, or deciding what a change needs.
 ---
 
 # Testing

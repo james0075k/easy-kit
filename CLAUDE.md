@@ -1,4 +1,4 @@
-# Clearkit
+# EasyKit
 
 A website with 189 free tools. `frontend/` is Next.js (App Router, React, TypeScript, plain CSS). `backend/` is Fastify and TypeScript. They are separate npm projects with no shared package.
 

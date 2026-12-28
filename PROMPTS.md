@@ -1,13 +1,13 @@
 # Prompts for Claude Code
 
-Paste one prompt at a time, in order. Open the main `clearkit` folder in VS Code first, so that Claude Code can read `CLAUDE.md` and the skills.
+Paste one prompt at a time, in order. Open the main project folder in VS Code first, so that Claude Code can read `CLAUDE.md` and the skills.
 
 - Start each prompt in a fresh session, or type `/clear`. It keeps answers sharp and costs less.
 - For big ones, press Shift+Tab until plan mode is on. Read the plan before you let it write.
 - Commit after each prompt that worked. Then you can always go back.
 - Replace the words in `[brackets]`.
 
-**Skills already in the project:** `add-tool`, `design-system`, `seo-geo-aeo`, `testing`, `security-review-clearkit`, `deploy`. Claude Code uses them by itself when they fit, or type `/` and the name.
+**Skills already in the project:** `add-tool`, `design-system`, `seo-geo-aeo`, `testing`, `security-review-easykit`, `deploy`. Claude Code uses them by itself when they fit, or type `/` and the name.
 
 **Worth adding**, both from Anthropic's public lists:
 
@@ -38,7 +38,7 @@ Read docs/FEASIBILITY.md. My visitors are mostly in [Nepal and South Asia], my m
 ### 3. Name and brand
 
 ```
-"Clearkit" is a placeholder. Suggest 10 names for this site that are short, easy to say in English and Nepali, and not used by another tool site. Search for each one, and say which you could not check. When I choose one, rename the site through site.config.ts, update the logo, share images, manifest and documents, and search the whole project for leftovers. Never use the names, logos or text of iLovePDF or TeamCSB.
+(Done: the site is now called EasyKit. Use this only to rename it again.) Suggest 10 names for this site that are short, easy to say in English and Nepali, and not used by another tool site. Search for each one, and say which you could not check. When I choose one, rename the site through site.config.ts, update the logo, share images, manifest and documents, and search the whole project for leftovers. Never use the names, logos or text of iLovePDF or TeamCSB.
 ```
 
 ---
@@ -200,7 +200,7 @@ Check every kind of page against WCAG 2.2 AA with axe in Playwright, then by han
 ### 27. Security
 
 ```
-Use the security-review-clearkit skill on the whole project, then run /security-review. Try to break it on my own computer only: private addresses, redirects, oversized and disguised files, PDFs made to use too much memory, and HTML that tries to read local files. For each real problem, show how it happens, fix it and add a test.
+Use the security-review-easykit skill on the whole project, then run /security-review. Try to break it on my own computer only: private addresses, redirects, oversized and disguised files, PDFs made to use too much memory, and HTML that tries to read local files. For each real problem, show how it happens, fix it and add a test.
 ```
 
 ### 28. Load

@@ -1,6 +1,6 @@
 ---
 name: add-tool
-description: Add a new tool to the Clearkit website, or change what an existing tool does. Covers the registry, engine, page text, icon and tests.
+description: Add a new tool to the EasyKit website, or change what an existing tool does. Covers the registry, engine, page text, icon and tests.
 ---
 
 # Add a tool
