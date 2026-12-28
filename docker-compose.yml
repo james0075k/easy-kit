@@ -1,0 +1,24 @@
+# Runs the backend with everything it needs: docker compose up --build
+services:
+  backend:
+    build: ./backend
+    ports:
+      - '4000:4000'
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      # These always apply inside the container, whatever backend/.env says.
+      PORT: '4000'
+      CHROMIUM_PATH: ''
+      CHROMIUM_SANDBOX: 'false'
+    # The container holds files only while it works on them, in memory.
+    read_only: true
+    tmpfs:
+      - /tmp:size=2g,mode=1777
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    init: true
+    mem_limit: 4g
+    pids_limit: 512
+    restart: unless-stopped

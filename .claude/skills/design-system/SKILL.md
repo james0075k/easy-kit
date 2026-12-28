@@ -1,0 +1,38 @@
+---
+name: design-system
+description: Clearkit's look and interaction rules. Use for any visual change, such as layout, colour, fonts, icons, glass effects, animation, or a new component.
+---
+
+# The look: sheets of glass in daylight
+
+Two diagonal beams of light cross the page. Panels are panes of glass above them. Categories are tinted panes that mix where they overlap. If a new element isn't glass, light or ink, it probably doesn't belong.
+
+## Tokens (top of `frontend/src/app/globals.css`)
+
+- `--glass` for panels, `--glass-2` for anything that floats over text, `--well` for inputs. Use the `.glass` class for panels.
+- One accent, `--accent`, for the main action on a screen and for focus. Only one `.btn.main` per screen.
+- Category tints belong to categories: the strips, the icon plate and step numbers. Don't use them as decoration.
+- Mona Sans for text, with the wide width for headings. JetBrains Mono for code and figures in columns.
+- Every token has a light and a dark value. Change both.
+
+## Glass that stays readable
+
+- Blur is costly. Put it on a few large panels, never on list items or cards inside a panel.
+- Never stack glass on glass. Inside a panel use `--well`.
+- Text needs 4.5:1 contrast against the lightest and darkest thing that can pass behind it. Check both themes.
+- Keep the fallbacks for `prefers-reduced-transparency` and for browsers without `backdrop-filter`.
+
+## Icons
+
+Each tool icon is two overlapping plates: a tinted one behind and clear glass in front, with one line icon or a format label. Use `<Icon>` and `ToolIcon` rather than new SVG files, so that weight and size stay equal.
+
+## Interaction
+
+- Motion answers an action. Keep it to 150 to 250 ms and `transform` or `opacity`. Nothing loops except progress. Respect `prefers-reduced-motion`.
+- Buttons name the result ("Merge PDFs"), and the same words appear in the progress and result.
+- Everything works by keyboard with a visible focus ring. Dragging always has a button that does the same.
+- Targets are at least 44px on phones. Errors sit next to the cause and say how to fix it.
+
+## Check before you finish
+
+Take screenshots at 375, 768 and 1440 px in both themes, and look at them. Check the empty, busy, error and finished states, a very long file name, and 200% zoom.

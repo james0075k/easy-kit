@@ -1,0 +1,170 @@
+import { describe, expect, it } from 'vitest';
+import { defaults } from '../src/engines/options';
+import { age, calcEngines, loan } from '../src/engines/calc';
+import { textEngines } from '../src/engines/text';
+import { hex, md5, phpass } from '../src/engines/text/hash';
+import { convertUnit, formatNumber, unitGroups } from '../src/engines/units';
+import { getTool, search, tools } from '../src/tools/registry';
+
+const run = async (slug: string, input?: string, v = {}) => {
+  const e = textEngines[slug];
+  const r = await e.run(input ?? (e.input ? e.input.sample : ''), { ...defaults(e.options), ...v });
+  return typeof r === 'string' ? r : (r.text ?? Object.fromEntries(r.rows!));
+};
+const unit = (g: string, n: number, a: string, b: string) => {
+  const u = unitGroups[g].units;
+  return convertUnit(
+    n,
+    u.find((x) => x[0] === a)!,
+    u.find((x) => x[0] === b)!,
+  );
+};
+
+describe('registry', () => {
+  it('has unique slugs and an engine behind every simple tool', () => {
+    expect(new Set(tools.map((t) => t.slug)).size).toBe(tools.length);
+    for (const t of tools) {
+      if (t.runner === 'text') expect(textEngines[t.slug], t.slug).toBeDefined();
+      if (t.runner === 'unit') expect(unitGroups[t.slug], t.slug).toBeDefined();
+      if (t.runner === 'calc') expect(calcEngines[t.slug], t.slug).toBeDefined();
+    }
+  });
+  it('finds tools by name and by keyword', () => {
+    expect(search('merge')[0].slug).toBe('merge-pdf');
+    expect(search('emi')[0].slug).toBe('loan-calculator');
+    expect(search('kg to lb')[0].slug).toBe('weight-converter');
+    expect(search('jpg to pdf')[0].slug).toBe('jpg-to-pdf');
+    expect(search('word to pdf')[0].slug).toBe('word-to-pdf');
+    expect(search('zzzz')).toEqual([]);
+    expect(getTool('nope')).toBeUndefined();
+  });
+});
+
+describe('text', () => {
+  // XML and HTML decode need a real browser parser. tests/e2e covers them.
+  const needsDom = ['xml-to-json', 'html-decode'];
+  for (const slug of Object.keys(textEngines).filter((s) => getTool(s) && !needsDom.includes(s)))
+    it(`${slug} handles its own sample`, async () => {
+      expect(await run(slug)).toBeTruthy();
+    });
+
+  it('counts words', async () =>
+    expect(await run('word-counter', 'One two. Three?\n\nFour')).toMatchObject({
+      Words: '4',
+      Sentences: '3',
+      Paragraphs: '2',
+    }));
+  it('counts Nepali words', async () =>
+    expect(await run('word-counter', 'नमस्ते संसार।')).toMatchObject({ Words: '2', Sentences: '1' }));
+  it('changes case', async () => {
+    expect(await run('case-converter', 'helloWorld again', { mode: 'snake' })).toBe('hello_world_again');
+    expect(await run('case-converter', "don't STOP", { mode: 'title' })).toBe("Don't Stop");
+  });
+  it('makes slugs', async () =>
+    expect(await run('text-to-slug')).toBe('creme-brulee-and-coffee-10-best-cafes'));
+  it('round-trips codes, including emoji', async () => {
+    for (const c of ['binary', 'octal', 'hex', 'decimal', 'ascii'])
+      expect(await run(`${c}-to-text`, (await run(`text-to-${c}`, 'Hé 👋')) as string)).toBe('Hé 👋');
+    expect(await run('text-to-binary', 'A')).toBe('01000001');
+    expect(await run('hex-to-text', '48656c6c6f')).toBe('Hello');
+  });
+  it('converts numbers of any size', async () => {
+    expect(await run('hex-to-decimal', 'FFFFFFFFFFFFFFFFFFFF')).toBe('1208925819614629174706175');
+    expect(await run('decimal-to-hex', '255')).toBe('FF');
+    await expect(run('binary-to-decimal', '102')).rejects.toThrow('not a valid binary');
+  });
+  it('spells and reads numbers', async () => {
+    expect(await run('number-to-words', '1,234,005.07')).toBe(
+      'one million two hundred and thirty-four thousand five point zero seven',
+    );
+    expect(await run('words-to-number', 'two lakh fifty thousand')).toBe('250000');
+    for (const n of ['0', '19', '100', '1001', '987654321'])
+      expect(await run('words-to-number', (await run('number-to-words', n)) as string)).toBe(n);
+  });
+  it('handles Roman numerals', async () => {
+    for (let n = 1; n < 4000; n += 37)
+      expect(await run('roman-to-number', (await run('number-to-roman', String(n))) as string)).toBe(
+        String(n),
+      );
+    await expect(run('roman-to-number', 'IIII')).rejects.toThrow();
+  });
+  it('converts tables both ways', async () => {
+    const j = (await run('csv-to-json', 'id,note\n007,"a, ""b""\nc"\n5,x')) as string;
+    expect(JSON.parse(j)).toEqual([
+      { id: '007', note: 'a, "b"\nc' },
+      { id: 5, note: 'x' },
+    ]);
+    expect(await run('json-to-csv', j)).toBe('id,note\n007,"a, ""b""\nc"\n5,x');
+  });
+  it('points to JSON errors', async () => {
+    await expect(run('json-formatter', '{\n "a": 1,\n}')).rejects.toThrow(/line 3/);
+  });
+  it('hashes', async () => {
+    const e = (s: string) => new TextEncoder().encode(s);
+    expect(hex(md5(e('')))).toBe('d41d8cd98f00b204e9800998ecf8427e');
+    expect(hex(md5(e('a'.repeat(200))))).toBe('887f30b43b2867f4a9accceee7d16e6c');
+    expect(phpass('test12345', 'IQRaTwmf', 11)).toBe('$P$9IQRaTwmfeRo7ud9Fh4E2PdI0S3r.L0');
+  });
+  it('minifies without breaking inline spaces', async () => {
+    expect(await run('html-minifier')).toBe('<main><h1>Hello</h1><p>Some <b>bold</b> text</p></main>');
+    expect(await run('html-minifier', '<pre> a\n b </pre>')).toBe('<pre> a\n b </pre>');
+  });
+  it('unpacks JavaScript', async () => {
+    const r = (await run('javascript-deobfuscator')) as string;
+    expect(r).toContain('Hello');
+  });
+  it('converts subtitles', async () => {
+    const srt = (await run('vtt-to-srt')) as string;
+    expect(srt).toContain('00:00:01,000 --> 00:00:04,000');
+    expect(await run('srt-to-vtt', srt)).toContain('WEBVTT');
+  });
+  it('converts colours', async () => {
+    expect(await run('hex-to-rgb', '#abc')).toBe('rgb(170, 187, 204)');
+    expect(await run('rgb-to-hex', '26 158 143')).toBe('#1A9E8F');
+  });
+  it('makes valid v7 UUIDs', async () =>
+    expect(await run('uuid-generator', '', { v: '7', n: 1 })).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    ));
+});
+
+describe('units', () => {
+  it('matches known values', () => {
+    expect(unit('length-converter', 1, 'mi', 'km')).toBeCloseTo(1.609344, 9);
+    expect(unit('temperature-converter', -40, '°C', '°F')).toBeCloseTo(-40);
+    expect(unit('temperature-converter', 0, 'K', '°R')).toBeCloseTo(0);
+    expect(unit('pace-converter', 5, 'min/km', 'km/h')).toBeCloseTo(12);
+    expect(unit('area-converter', 1, 'ropani', 'aana')).toBeCloseTo(16);
+    expect(unit('area-converter', 1, 'bigha', 'kattha')).toBeCloseTo(20);
+    expect(unit('charge-converter', 1000, 'mAh', 'C')).toBeCloseTo(3600);
+  });
+  it('round-trips every unit and names valid defaults', () => {
+    for (const [slug, g] of Object.entries(unitGroups)) {
+      expect(getTool(slug), slug).toBeDefined();
+      expect(g.units.some((u) => u[0] === g.from) && g.units.some((u) => u[0] === g.to), slug).toBe(true);
+      expect(new Set(g.units.map((u) => u[0])).size, slug).toBe(g.units.length);
+      for (const a of g.units)
+        for (const b of g.units) expect(convertUnit(convertUnit(7, a, b), b, a) / 7).toBeCloseTo(1, 9);
+    }
+  });
+  it('formats', () => {
+    expect(formatNumber(1234.5)).toBe('1,234.5');
+    expect(formatNumber(1e-9)).toBe('1e-9');
+  });
+});
+
+describe('calculators', () => {
+  for (const [slug, e] of Object.entries(calcEngines))
+    it(`${slug} gives an answer`, () =>
+      expect(e.run({ ...defaults(e.options), on: '2026-12-28' }).length).toBeGreaterThan(0));
+  it('works out ages across month ends', () => {
+    expect(age('2000-01-31', '2001-03-01')).toMatchObject({ y: 1, m: 1 });
+    expect(age('2000-02-29', '2026-02-28')).toMatchObject({ y: 25, m: 11 });
+  });
+  it('works out a loan', () => expect(loan(100000, 6, 360).pay).toBeCloseTo(599.55, 2));
+  it('grosses up PayPal fees', () => {
+    const e = calcEngines['paypal-fee-calculator'];
+    const r = Object.fromEntries(e.run(defaults(e.options)));
+    expect(r['Fee']).toBe('$3.98');
+  });
+});

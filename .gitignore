@@ -1,0 +1,14 @@
+node_modules/
+.next/
+dist/
+test-results/
+playwright-report/
+frontend/public/pdfjs/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+.vercel/
+.claude/settings.local.json
+next-env.d.ts
