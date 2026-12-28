@@ -84,7 +84,7 @@ export function HomeBar() {
             setFiles([]);
           }
         }}
-        placeholder="Try “merge pdf” or “kg to lb”"
+        placeholder="Try “pdf” or “kg to lb”"
         aria-label="Search all tools"
       />
       <button

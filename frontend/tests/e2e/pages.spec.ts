@@ -102,3 +102,64 @@ test('page buttons stay inside their card on a phone', async ({ page }) => {
     );
   for (const s of spill) expect(s).toBeLessThanOrEqual(0);
 });
+
+for (const width of [375, 768])
+  test(`file rows stay inside the panel at ${width}px, even with a very long name`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto('/tools/merge-pdf');
+    await page.waitForLoadState('networkidle');
+    await put(page, [
+      await samplePdf(),
+      { ...(await samplePdf('Beta')), name: `${'quarterly report for the board '.repeat(4)}.pdf` },
+    ]);
+    await expect(page.locator('.files li')).toHaveCount(2);
+    const edge = await page.locator('.work').evaluate((e) => e.getBoundingClientRect().right);
+    for (const b of await page.locator('.files button').all()) {
+      const r = (await b.boundingBox())!;
+      expect(r.x + r.width).toBeLessThanOrEqual(edge);
+      if (width === 375) expect(Math.min(r.width, r.height)).toBeGreaterThanOrEqual(44);
+    }
+  });
+for (const width of [375, 768, 1024, 1440])
+  test(`category names clear the overlaps between panes at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(
+      0,
+    );
+    const hits = await page.locator('.panes').evaluate((nav) => {
+      const links = [...nav.querySelectorAll('a')];
+      // The box around a slanted pane is wider than the pane, so work out its real edge at the height of the text.
+      const edge = (a: Element, y: number, right: boolean) => {
+        const r = a.querySelector('i')!.getBoundingClientRect(),
+          lean = Math.tan((9 * Math.PI) / 180);
+        return right ? r.right - (y - r.top) * lean : r.left + (r.bottom - y) * lean;
+      };
+      return links.flatMap((a, i) =>
+        [...a.querySelectorAll('b, small')].flatMap((t) => {
+          const range = document.createRange();
+          range.selectNodeContents(t);
+          const r = range.getBoundingClientRect(),
+            near = (b?: Element) =>
+              b && Math.abs(b.getBoundingClientRect().top - a.getBoundingClientRect().top) < 2;
+          const [before, after] = [links[i - 1], links[i + 1]];
+          return (near(before) && r.left < edge(before, r.top, true)) ||
+            (near(after) && r.right > edge(after, r.bottom, false))
+            ? [t.textContent]
+            : [];
+        }),
+      );
+    });
+    expect(hits).toEqual([]);
+  });
+test('a phone can reach the full list from the header, and jump within it', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'All tools' }).click();
+  await expect(page).toHaveURL(/\/tools$/);
+  await page
+    .getByRole('navigation', { name: 'Kinds of tools' })
+    .getByRole('link', { name: /Calculators/ })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Calculators' })).toBeInViewport();
+});

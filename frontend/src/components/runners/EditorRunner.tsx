@@ -365,7 +365,7 @@ export default function EditorRunner({ slug }: { slug: string }) {
             <input
               type="color"
               className="in"
-              style={{ minHeight: 34, width: 48 }}
+              style={{ width: 48 }}
               value={cur?.color ?? color}
               aria-label="Colour"
               onChange={(x) => {
@@ -378,7 +378,7 @@ export default function EditorRunner({ slug }: { slug: string }) {
               <input
                 type="number"
                 className="in"
-                style={{ width: 74, minHeight: 34, padding: '.2rem .5rem' }}
+                style={{ width: 74, padding: '.2rem .5rem' }}
                 min={6}
                 max={144}
                 value={cur?.size ?? fs}
