@@ -6,6 +6,7 @@ import { editors, readFields, type Field, type Obj, type ObjType } from '@/engin
 import { baseName, type Output } from '@/lib/files';
 import { Icon } from '../Icon';
 import { DropZone, errorText, explain, Problem, Progress, Results } from '../ui';
+import FindPanel, { type Match } from './FindPanel';
 import SignaturePad from './SignaturePad';
 
 type Tool = ObjType | 'select';
@@ -44,7 +45,9 @@ export default function EditorRunner({ slug }: { slug: string }) {
   const [fields, setFields] = useState<Field[]>([]),
     [flat, setFlat] = useState(false),
     [all, setAll] = useState(true),
-    [sign, setSign] = useState(false);
+    [sign, setSign] = useState(false),
+    [hits, setHits] = useState<Match[]>([]),
+    [near, setNear] = useState<Match | null>(null);
   const [busy, setBusy] = useState(''),
     [bad, setBad] = useState<ReactNode>(''),
     [out, setOut] = useState<Output[] | null>(null);
@@ -78,6 +81,13 @@ export default function EditorRunner({ slug }: { slug: string }) {
       on = false;
     };
   }, [doc, page]);
+  // Brings the chosen match into view inside the page area, once its page is there.
+  useEffect(() => {
+    const desk = sheet.current?.parentElement;
+    if (!near || near.page !== page || !desk || !size.h) return;
+    const [x, y] = near.boxes[0];
+    desk.scrollTo({ left: x * zoom - desk.clientWidth / 3, top: y * zoom - desk.clientHeight / 3 });
+  }, [near, page, zoom, size]);
   const change = useCallback(
     (f: (l: Obj[]) => Obj[], keep = true) =>
       setObjs((l) => {
@@ -139,6 +149,8 @@ export default function EditorRunner({ slug }: { slug: string }) {
       setPage(0);
       setObjs([]);
       setPast([]);
+      setHits([]);
+      setNear(null);
       if (e.sign) setSign(true);
     } catch (x) {
       setBad(explain(x, [f]));
@@ -305,7 +317,23 @@ export default function EditorRunner({ slug }: { slug: string }) {
           name: `${baseName(file!.name)}-${e.suffix}.pdf`,
           blob: await e.run(
             file!,
-            objs.filter((o) => o.type !== 'text' || o.text?.trim()),
+            [
+              ...objs.filter((o) => o.type !== 'text' || o.text?.trim()),
+              ...hits
+                .filter((m) => m.on)
+                .flatMap((m) =>
+                  m.boxes.map(([x, y, r, b]): Obj => ({
+                    id: 0,
+                    page: m.page,
+                    type: 'redact',
+                    x,
+                    y,
+                    w: r - x,
+                    h: b - y,
+                    color: '#000000',
+                  })),
+                ),
+            ],
             { fields, flat, all },
           ),
         },
@@ -321,6 +349,8 @@ export default function EditorRunner({ slug }: { slug: string }) {
     setDoc(null);
     setFile(null);
     setObjs([]);
+    setHits([]);
+    setNear(null);
     setSel(0);
   };
   if (out) return <Results files={out} onReset={reset} onBack={() => setOut(null)} />;
@@ -338,6 +368,19 @@ export default function EditorRunner({ slug }: { slug: string }) {
   const cur = objs.find((o) => o.id === sel);
   return (
     <div className="stack">
+      {e.find && (
+        <FindPanel
+          doc={doc}
+          file={file!}
+          matches={hits}
+          onChange={setHits}
+          onShow={(m) => {
+            setPage(m.page);
+            setSel(0);
+            setNear(m);
+          }}
+        />
+      )}
       <div className="toolbar" role="toolbar" aria-label="Editing tools">
         {e.tools.map((t) => (
           <button
@@ -488,6 +531,17 @@ export default function EditorRunner({ slug }: { slug: string }) {
           onPointerDown={press}
         >
           <canvas ref={canvas} style={{ width: '100%', height: '100%' }} />
+          {hits
+            .filter((m) => m.page === page)
+            .flatMap((m) =>
+              m.boxes.map(([x, y, r, b], i) => (
+                <span
+                  key={`${m.id}-${i}`}
+                  className={`hit${m.on ? ' on' : ''}`}
+                  style={{ left: x * zoom, top: y * zoom, width: (r - x) * zoom, height: (b - y) * zoom }}
+                />
+              )),
+            )}
           {objs
             .filter((o) => o.page === page || (o.type === 'crop' && all))
             .map((o) => {

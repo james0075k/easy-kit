@@ -61,6 +61,8 @@ interface Editor {
   color?: string;
   sign?: boolean;
   form?: boolean;
+  /** Shows the search panel. */
+  find?: boolean;
   help: string;
   action: string;
   suffix: string;
@@ -128,7 +130,7 @@ const edit = async (file: File, objs: Obj[]) => {
  * The other pages are copied to a new file, and links or form fields that could carry the old page along are cut.
  */
 export async function redact(file: File, objs: Obj[]): Promise<Blob> {
-  if (!objs.length) throw new UserError('Draw a black box over something first.');
+  if (!objs.length) throw new UserError('Find something, or draw a black box, first.');
   const { PDFArray, PDFDict, PDFName } = await lib(),
     src = await load(file),
     seen = await view(file),
@@ -157,8 +159,11 @@ export async function redact(file: File, objs: Obj[]): Promise<Blob> {
         k = c.width / vp.width,
         g = c.getContext('2d')!;
       g.fillStyle = '#000';
-      for (const o of objs.filter((x) => x.page === i))
-        g.fillRect(Math.floor(o.x * k), Math.floor(o.y * k), Math.ceil(o.w * k), Math.ceil(o.h * k));
+      for (const o of objs.filter((x) => x.page === i)) {
+        const x = Math.floor(o.x * k),
+          y = Math.floor(o.y * k);
+        g.fillRect(x, y, Math.ceil((o.x + o.w) * k) - x, Math.ceil((o.y + o.h) * k) - y);
+      }
       const img = await out.embedJpg(await (await toBlob(c, 'image/jpeg', 0.9)).arrayBuffer());
       c.width = 0;
       out
@@ -286,7 +291,8 @@ export const editors: Record<string, Editor> = {
   },
   'redact-pdf': {
     tools: ['redact', 'select'],
-    help: 'Drag a box over everything you want to remove. Check each page before you save.',
+    find: true,
+    help: 'You can also drag a box over anything on the page. Check each page before you save.',
     action: 'Remove for good',
     suffix: 'redacted',
     run: redact,

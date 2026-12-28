@@ -361,10 +361,11 @@ const pdfTools = group('pdf', [
     'Redact PDF',
     'eraser',
     'editor',
-    'Black out private content and remove it from the file for good.',
+    'Find and black out private words or areas, and remove them from the file for good.',
     pdf({
-      keywords: 'hide censor black out',
-      limit: 'Pages you redact become pictures, so their text can no longer be selected.',
+      keywords: 'hide censor black out find search words emails phone card numbers',
+      limit:
+        'Pages you redact become pictures, so their text can no longer be selected. The search does not see words inside pictures or scans.',
     }),
   ],
   [

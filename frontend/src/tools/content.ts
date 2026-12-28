@@ -58,7 +58,8 @@ export function steps(t: Tool): string[] {
         'Choose your PDF. The first page opens on screen.',
         {
           'sign-pdf': 'Draw or type your signature, then drag it into place.',
-          'redact-pdf': 'Drag a black box over everything you want to remove.',
+          'redact-pdf':
+            'Find words, emails, phone or card numbers, and untick what should stay. Or drag a box by hand.',
           'crop-pdf': 'Drag a box around the part you want to keep.',
           'pdf-forms': 'Fill in the fields, or add new ones to the page.',
         }[t.slug] ?? 'Choose a tool and add text, pictures, shapes or highlights.',
@@ -256,6 +257,10 @@ const special: Record<string, Faq[]> = {
     },
   ],
   'redact-pdf': [
+    {
+      q: 'Does the search find everything?',
+      a: 'It finds text on the page, form answers, comments and link addresses, in capitals or not. It cannot see words inside pictures or scans, and it can miss a word that is spelled differently. It warns you about scanned pages. Always look through the pages yourself before you share the file.',
+    },
     {
       q: 'Can someone remove the black boxes?',
       a: 'No. Each page you redact is redrawn as a picture with the boxes burned in, and the old page is not kept in the new file.',

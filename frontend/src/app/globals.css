@@ -1535,6 +1535,55 @@ fieldset:disabled {
   outline: 2px solid #1a73e8;
   outline-offset: 1px;
 }
+/* Matches from a search. The words stay readable until the file is saved. */
+.sheet .hit {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 2px;
+  outline: 2px dashed #5a6878;
+}
+.sheet .hit.on {
+  outline: 2px solid #000;
+  background: rgb(255 196 0 / 0.42);
+}
+.find form {
+  align-items: end;
+  flex-wrap: nowrap;
+}
+.hits {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  max-height: 17rem;
+  overflow: auto;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--well);
+}
+.hits li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.1rem 0.6rem 0.1rem 0.85rem;
+  border-bottom: 1px solid var(--line);
+}
+.hits li:last-child {
+  border-bottom: 0;
+}
+.hits .check {
+  min-width: 0;
+  font-size: var(--t-s);
+}
+.hits .check span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hits mark {
+  color: inherit;
+  font-weight: 700;
+  background: color-mix(in oklab, var(--accent) 22%, transparent);
+  border-radius: 3px;
+}
 .sheet .grip {
   position: absolute;
   right: -9px;
