@@ -5,19 +5,57 @@ export const Icon = ({ name, className = '' }: { name: string; className?: strin
   </svg>
 );
 
-/** Two plates of glass. Converters show both formats, everything else shows a symbol. */
+/** The class that gives a file type its own colour. The colours are listed in globals.css, part 6. */
+export const typeClass = (label: string) => `k-${label.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+
+/** Two plates that act out the job. Converters show both formats, each in the colour of its file type. */
 export function ToolIcon({ icon, category, big }: Pick<Tool, 'icon' | 'category'> & { big?: boolean }) {
   const [a, b] = icon.split('>');
+  const className = `ti c-${category}${big ? ' big' : ''}`;
+  if (!b)
+    return (
+      <span className={className} aria-hidden="true">
+        <svg className="pic">
+          <use href={`/icons.svg#t-${icon}`} />
+        </svg>
+      </span>
+    );
+  // A lower-case right side is a line icon, as in "HTML>indent-increase".
+  const sign = /^[a-z]/.test(b);
   return (
-    <span className={`ti c-${category}${big ? ' big' : ''}`} aria-hidden="true">
-      <span className="b">{b ? a : ''}</span>
-      <span className="f">
-        {b ?? (
+    <span className={className} aria-hidden="true">
+      <span className={`b ${typeClass(a)}`}>{a}</span>
+      <span className={`f ${typeClass(sign ? a : b)}`}>
+        {sign ? (
           <svg>
-            <use href={`/icons.svg#${icon}`} />
+            <use href={`/icons.svg#${b}`} />
           </svg>
+        ) : (
+          b
         )}
       </span>
+    </span>
+  );
+}
+
+const sameAs: Record<string, string> = {
+  docx: 'doc',
+  odt: 'doc',
+  rtf: 'doc',
+  xlsx: 'xls',
+  ods: 'xls',
+  pptx: 'ppt',
+  odp: 'ppt',
+  jpeg: 'jpg',
+  htm: 'html',
+};
+/** A small page in the colour of the file's type, for lists of files. */
+export function FileIcon({ name }: { name: string }) {
+  const end = /\.([a-z0-9]{1,5})$/i.exec(name)?.[1].toLowerCase() ?? '';
+  const type = sameAs[end] ?? end;
+  return (
+    <span className={`fi ${typeClass(type)}`} aria-hidden="true">
+      {type.slice(0, 4).toUpperCase()}
     </span>
   );
 }

@@ -755,7 +755,7 @@ const webTools = group('web', [
   [
     'html-encode',
     'HTML encode',
-    'code',
+    'HTML>&lt;',
     'text',
     'Turn special characters into safe HTML entities.',
     { keywords: 'escape entities' },
@@ -763,17 +763,17 @@ const webTools = group('web', [
   [
     'html-decode',
     'HTML decode',
-    'code',
+    '&lt;>HTML',
     'text',
     'Turn HTML entities back into normal characters.',
     { keywords: 'unescape' },
   ],
-  ['url-encode', 'URL encode', 'percent', 'text', 'Make text safe to use inside a web address.'],
-  ['url-decode', 'URL decode', 'percent', 'text', 'Turn percent-encoded text back into something readable.'],
+  ['url-encode', 'URL encode', 'URL>%20', 'text', 'Make text safe to use inside a web address.'],
+  ['url-decode', 'URL decode', '%20>URL', 'text', 'Turn percent-encoded text back into something readable.'],
   [
     'html-beautifier',
     'HTML beautifier',
-    'indent-increase',
+    'HTML>indent-increase',
     'text',
     'Indent messy HTML so it is easy to read.',
     { keywords: 'format pretty' },
@@ -781,7 +781,7 @@ const webTools = group('web', [
   [
     'html-minifier',
     'HTML minifier',
-    'minimize-2',
+    'HTML>minimize-2',
     'text',
     'Remove comments and spare spaces from HTML.',
     { keywords: 'compress' },
@@ -789,7 +789,7 @@ const webTools = group('web', [
   [
     'css-beautifier',
     'CSS beautifier',
-    'indent-increase',
+    'CSS>indent-increase',
     'text',
     'Indent messy CSS so it is easy to read.',
     { keywords: 'format pretty' },
@@ -797,7 +797,7 @@ const webTools = group('web', [
   [
     'css-minifier',
     'CSS minifier',
-    'minimize-2',
+    'CSS>minimize-2',
     'text',
     'Shrink CSS without changing how it works.',
     { keywords: 'compress' },
@@ -805,7 +805,7 @@ const webTools = group('web', [
   [
     'javascript-beautifier',
     'JavaScript beautifier',
-    'indent-increase',
+    'JS>indent-increase',
     'text',
     'Indent messy JavaScript so it is easy to read.',
     { keywords: 'js format pretty' },
@@ -813,7 +813,7 @@ const webTools = group('web', [
   [
     'javascript-minifier',
     'JavaScript minifier',
-    'minimize-2',
+    'JS>minimize-2',
     'text',
     'Shrink JavaScript with Terser.',
     { keywords: 'js compress uglify' },
@@ -821,7 +821,7 @@ const webTools = group('web', [
   [
     'javascript-obfuscator',
     'JavaScript obfuscator',
-    'venetian-mask',
+    'JS>venetian-mask',
     'text',
     'Make JavaScript hard to read while it still runs.',
     {
@@ -832,7 +832,7 @@ const webTools = group('web', [
   [
     'javascript-deobfuscator',
     'JavaScript deobfuscator',
-    'glasses',
+    'JS>glasses',
     'text',
     'Unpack and tidy packed or escaped JavaScript.',
     {
@@ -864,7 +864,7 @@ const devTools = group('dev', [
   [
     'json-minify',
     'JSON minify',
-    'minimize-2',
+    'JSON>minimize-2',
     'text',
     'Remove every spare space from JSON.',
     { keywords: 'compress' },
@@ -1193,7 +1193,7 @@ const calcTools = group('calculators', [
   [
     'bkash-charge-calculator',
     'bKash charge calculator',
-    'smartphone',
+    'BKASH>smartphone',
     'calc',
     'Work out the bKash cash-out charge for any amount.',
     { limit: 'Rates change. Check the bKash app before you rely on the result.' },
@@ -1201,7 +1201,7 @@ const calcTools = group('calculators', [
   [
     'nagad-charge-calculator',
     'Nagad charge calculator',
-    'smartphone',
+    'NAGAD>smartphone',
     'calc',
     'Work out the Nagad cash-out charge for any amount.',
     { limit: 'Enter the rate shown in your Nagad app. The starting rate is only an example.' },
@@ -1209,7 +1209,7 @@ const calcTools = group('calculators', [
   [
     'rocket-charge-calculator',
     'Rocket charge calculator',
-    'smartphone',
+    'ROCKET>smartphone',
     'calc',
     'Work out the Rocket cash-out charge for any amount.',
     { limit: 'Enter the rate shown in your Rocket app. The starting rate is only an example.' },

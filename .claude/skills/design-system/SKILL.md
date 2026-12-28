@@ -11,7 +11,7 @@ Two diagonal beams of light cross the page. Panels are panes of glass above them
 
 - `--glass` for panels, `--glass-2` for anything that floats over text, `--well` for inputs. Use the `.glass` class for panels.
 - One accent, `--accent`, for the main action on a screen and for focus. Only one `.btn.main` per screen.
-- Category tints belong to categories: the strips, the icon plate and step numbers. Don't use them as decoration.
+- Category tints belong to categories: the strips, the drawn tool icons and step numbers. Don't use them as decoration.
 - Mona Sans for text, with the wide width for headings. JetBrains Mono for code and figures in columns.
 - Every token has a light and a dark value. Change both.
 
@@ -27,7 +27,11 @@ Two diagonal beams of light cross the page. Panels are panes of glass above them
 
 ## Icons
 
-Each tool icon is two overlapping plates: a tinted one behind and clear glass in front, with one line icon or a format label. Use `<Icon>` and `ToolIcon` rather than new SVG files, so that weight and size stay equal.
+Each tool icon is two plates that act out the job: a solid one and a glass one in front. Draw them in `frontend/scripts/tool-icons.mjs` on the 32 by 32 grid, and check them at 32px in both themes. A name with no drawing gets its lucide line icon on the glass plate.
+
+Every file type has its own colour (`.k-pdf`, `.k-doc` and so on in `globals.css`), used in converter icons and in file lists. White text on it needs 4.5:1; a unit test checks this. Follow the colours people know, but don't copy other companies' logos.
+
+Use `<Icon>`, `<ToolIcon>` and `<FileIcon>` rather than new SVG files, so that weight and size stay equal.
 
 ## Interaction
 

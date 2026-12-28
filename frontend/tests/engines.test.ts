@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { typeClass } from '../src/components/Icon';
 import { defaults } from '../src/engines/options';
 import { age, calcEngines, loan } from '../src/engines/calc';
 import { textEngines } from '../src/engines/text';
@@ -166,5 +168,35 @@ describe('calculators', () => {
     const e = calcEngines['paypal-fee-calculator'];
     const r = Object.fromEntries(e.run(defaults(e.options)));
     expect(r['Fee']).toBe('$3.98');
+  });
+});
+
+describe('tool icons', () => {
+  const css = readFileSync(new URL('../src/app/globals.css', import.meta.url), 'utf8'),
+    sprite = readFileSync(new URL('../public/icons.svg', import.meta.url), 'utf8');
+  const pairs = tools.filter((t) => t.icon.includes('>')).map((t) => t.icon.split('>')),
+    labels = [...new Set(pairs.flat().filter((l) => !/^[a-z]/.test(l)))];
+  it('has a picture for every tool', () => {
+    const wanted = tools.flatMap((t) =>
+      t.icon.includes('>') ? t.icon.split('>').filter((l) => /^[a-z]/.test(l)) : [`t-${t.icon}`],
+    );
+    expect(wanted.filter((w) => !sprite.includes(`<symbol id="${w}"`))).toEqual([]);
+  });
+  it('gives every format a colour that white text can be read on', () => {
+    const light = (hex: string) => {
+      const [r, g, b] = [1, 3, 5]
+        .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+        .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const poor = labels.filter((l) => {
+      const hex = new RegExp(`\\.${typeClass(l)} \\{\\s*--c: (#[0-9a-f]{6});`).exec(css)?.[1];
+      return !hex || 1.05 / (light(hex) + 0.05) < 4.5;
+    });
+    expect(poor).toEqual([]);
+  });
+  it('gives no two tools of one kind the same icon', () => {
+    const seen = tools.map((t) => `${t.category} ${t.icon}`);
+    expect(seen.filter((s, i) => seen.indexOf(s) !== i)).toEqual([]);
   });
 });

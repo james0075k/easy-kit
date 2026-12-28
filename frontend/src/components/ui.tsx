@@ -3,7 +3,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'rea
 import type { Option, Values } from '@/engines/options';
 import { UserError } from '@/engines/options';
 import { download, formatBytes, takeOver, zip, type Output } from '@/lib/files';
-import { Icon } from './Icon';
+import { FileIcon, Icon } from './Icon';
 
 export const errorText = (e: unknown) => {
   if (e instanceof UserError) return e.message;
@@ -284,7 +284,7 @@ export function Results({
       <ul className="files">
         {files.map((f, i) => (
           <li key={f.name + i}>
-            {urls[i] ? <img src={urls[i]} alt="" /> : <Icon name="file" />}
+            {urls[i] ? <img src={urls[i]} alt="" /> : <FileIcon name={f.name} />}
             <span className="name">{f.name}</span>
             <span className="small muted">{formatBytes(f.blob.size)}</span>
             <button className="btn mini sq" aria-label={`Download ${f.name}`} onClick={() => download(f)}>

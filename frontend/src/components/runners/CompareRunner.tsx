@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import type { Change } from 'diff';
 import { UserError } from '@/engines/options';
-import { Icon } from '../Icon';
+import { FileIcon, Icon } from '../Icon';
 import { Answers, DropZone, errorText, Problem, Progress } from '../ui';
 
 export default function CompareRunner() {
@@ -55,7 +55,7 @@ export default function CompareRunner() {
             {f[i] ? (
               <ul className="files">
                 <li>
-                  <Icon name="file" />
+                  <FileIcon name={f[i].name} />
                   <span className="name">{f[i].name}</span>
                   <button
                     className="btn mini sq"

@@ -4,7 +4,7 @@ import { defaults, type Values } from '@/engines/options';
 import { imageEngines } from '@/engines/files/image';
 import { pdfEngines } from '@/engines/files/pdf';
 import { formatBytes, type Output } from '@/lib/files';
-import { Icon } from '../Icon';
+import { FileIcon, Icon } from '../Icon';
 import { DropZone, errorText, OptionFields, Problem, Progress, Results } from '../ui';
 
 export default function FilesRunner({ slug }: { slug: string }) {
@@ -58,7 +58,7 @@ export default function FilesRunner({ slug }: { slug: string }) {
         <ul className="files">
           {files.map((f, i) => (
             <li key={`${f.name}-${i}`}>
-              {thumbs[i] ? <img src={thumbs[i]} alt="" /> : <Icon name="file" />}
+              {thumbs[i] ? <img src={thumbs[i]} alt="" /> : <FileIcon name={f.name} />}
               <span className="name">{f.name}</span>
               <span className="small muted">{formatBytes(f.size)}</span>
               {files.length > 1 && (
