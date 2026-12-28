@@ -1454,6 +1454,19 @@ fieldset:disabled {
   text-align: center;
   font-size: var(--t-s);
 }
+.phone-link {
+  padding: 1rem;
+  border-radius: var(--r-s);
+  background: var(--well);
+}
+.phone-link .qr {
+  width: min(100%, 240px);
+  aspect-ratio: 1;
+}
+.phone-link .qr img {
+  width: 100%;
+  border-radius: var(--r-s);
+}
 .page .paper {
   height: 180px;
   display: grid;

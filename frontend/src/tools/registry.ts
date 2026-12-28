@@ -131,8 +131,12 @@ const pdfTools = group('pdf', [
     'Scan to PDF',
     'scan-line',
     'custom',
-    'Photograph pages with your camera and save them as one PDF.',
-    { keywords: 'camera document scanner' },
+    'Photograph pages with your camera or phone and save them as one PDF.',
+    {
+      keywords: 'camera document scanner phone mobile qr',
+      limit:
+        'Using your phone as the camera for a computer needs both on the same Wi-Fi, or the computer on the phone’s hotspot. Many office, school and café networks block it. You can then make the PDF on the phone instead.',
+    },
   ],
   [
     'compress-pdf',

@@ -19,6 +19,8 @@ const noun = (t: Tool) =>
 
 /** What happens to the visitor's data. This must match the code. */
 export function privacy(t: Tool): string {
+  if (t.slug === 'scan-to-pdf')
+    return 'This runs in your browser, and your photos are never uploaded. If you use your phone, they go straight from the phone to this computer. Our server only introduces the two devices.';
   if (t.runsOn === 'browser')
     return t.slug === 'youtube-thumbnail-downloader'
       ? 'Your browser loads the pictures straight from YouTube. Nothing is sent to us.'
@@ -121,7 +123,7 @@ export function steps(t: Tool): string[] {
 }
 const customSteps: Record<string, string[]> = {
   'scan-to-pdf': [
-    'Open the camera, or choose photos you already have.',
+    'Open the camera, or choose photos you already have. On a computer, you can use your phone as the camera.',
     'Take one picture for each page.',
     'Press Save as PDF.',
   ],

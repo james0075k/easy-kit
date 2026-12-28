@@ -12,14 +12,14 @@ flowchart LR
 
 ## Decisions
 
-| Decision | Why | What it costs |
-|---|---|---|
-| Do the work in the browser first | Private, quick, nearly free | Very large files are limited by the device's memory |
-| One registry for all tools | Pages, search, sitemap, structured data and tests can't drift apart | One large file |
-| Separate frontend and backend | The site stays up when the backend is down, and each scales alone | Two deployments and CORS |
-| No database, no accounts | Nothing to leak and nothing to maintain | No history, no saved files, no signing requests |
-| Plain CSS with tokens | Small download, whole look in one place | No utility classes |
-| Work done during the request, with a queue in memory | Simple and enough for a start | A restart drops jobs that are running |
+| Decision                                             | Why                                                                 | What it costs                                       |
+| ---------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------- |
+| Do the work in the browser first                     | Private, quick, nearly free                                         | Very large files are limited by the device's memory |
+| One registry for all tools                           | Pages, search, sitemap, structured data and tests can't drift apart | One large file                                      |
+| Separate frontend and backend                        | The site stays up when the backend is down, and each scales alone   | Two deployments and CORS                            |
+| No database, no accounts                             | Nothing to leak and nothing to maintain                             | No history, no saved files, no signing requests     |
+| Plain CSS with tokens                                | Small download, whole look in one place                             | No utility classes                                  |
+| Work done during the request, with a queue in memory | Simple and enough for a start                                       | A restart drops jobs that are running               |
 
 ## A server job, step by step
 
@@ -31,7 +31,7 @@ flowchart LR
 
 ## When to change the design
 
-- **Heavy jobs often wait:** add backend copies behind a load balancer. The rate limits and the AI daily limit are counted in each copy's memory, so move them to Redis at the same time.
+- **Heavy jobs often wait:** add backend copies behind a load balancer. The rate limits and the AI daily limit are counted in each copy's memory, so move them to Redis at the same time. The codes that connect a phone in Scan to PDF (`routes/pair.ts`) are also in memory, so both devices must reach the same copy until those move too.
 - **Jobs take longer than about a minute:** move to job ids with a Redis queue and separate workers.
 - **You need accounts, payments or signing requests:** add PostgreSQL and a sign-in service then, not before.
 - **Pages in more languages:** add a language part to the address, `hreflang`, and human-checked translations.

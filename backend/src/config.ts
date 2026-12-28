@@ -36,6 +36,8 @@ const schema = z.object({
   CLAUDE_MODEL: z.string().default('claude-opus-5-6'),
   /** Total AI requests per day for the whole site. This caps your bill. */
   AI_DAILY_LIMIT: z.coerce.number().default(200),
+  /** How long a code for connecting a phone works. */
+  PAIR_SECONDS: z.coerce.number().default(600),
 });
 export type Config = z.infer<typeof schema>;
 export const readConfig = (env: Record<string, string | undefined> = process.env): Config => {

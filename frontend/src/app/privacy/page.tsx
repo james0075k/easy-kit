@@ -26,6 +26,12 @@ export default function Privacy() {
         or not. Our logs record the time, the type of request and the result. They do not record file names,
         file contents, or the addresses you look up.
       </p>
+      <h2>Scanning with your phone</h2>
+      <p>
+        In Scan to PDF, photos go straight from your phone to your computer. Our server only passes a short
+        note each way, so that the two can find each other. The notes are locked with a key that is in the QR
+        code and never reaches us. We keep them in memory, not on disk, for 10 minutes at most.
+      </p>
       <h2>AI tools</h2>
       <p>
         The AI summarizer and Translate PDF send your text to Anthropic, which runs the Claude model.

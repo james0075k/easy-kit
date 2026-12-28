@@ -8,6 +8,7 @@ import type { Config } from './config.js';
 import { AppError } from './lib/errors.js';
 import { aiRoutes } from './routes/ai.js';
 import { documentRoutes } from './routes/documents.js';
+import { pairRoutes } from './routes/pair.js';
 import { webRoutes } from './routes/web.js';
 
 export async function buildApp(config: Config) {
@@ -66,5 +67,6 @@ export async function buildApp(config: Config) {
   await app.register(documentRoutes, { config });
   await app.register(webRoutes, { config });
   await app.register(aiRoutes, { config });
+  await app.register(pairRoutes, { config });
   return app;
 }
