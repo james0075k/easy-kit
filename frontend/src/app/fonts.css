@@ -1,0 +1,41 @@
+/* All fonts come from our own site. Each is split by script, and the browser only fetches the parts a page uses,
+   so the Devanagari file (117 kB) is left alone until there is Devanagari text on the page. */
+@import '@fontsource-variable/mona-sans/wdth.css';
+@import '@fontsource-variable/noto-sans-devanagari/wght.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+/* Stand-ins while Mona Sans loads: a font the device has, scaled to take up the same room, so lines don't jump.
+   The scales were measured on the text of the tool list. */
+@font-face {
+  font-family: 'Stand-in';
+  src: local('Arial');
+  font-weight: 100 599;
+  size-adjust: 103%;
+  ascent-override: 106%;
+  descent-override: 31%;
+}
+@font-face {
+  font-family: 'Stand-in';
+  src: local('Arial Bold');
+  font-weight: 600 900;
+  size-adjust: 105%;
+  ascent-override: 104%;
+  descent-override: 30%;
+}
+/* Android has Roboto in place of Arial. */
+@font-face {
+  font-family: 'Stand-in Android';
+  src: local('Roboto');
+  font-weight: 100 599;
+  size-adjust: 104%;
+  ascent-override: 105%;
+  descent-override: 31%;
+}
+@font-face {
+  font-family: 'Stand-in Android';
+  src: local('Roboto Bold');
+  font-weight: 600 900;
+  size-adjust: 114%;
+  ascent-override: 96%;
+  descent-override: 28%;
+}

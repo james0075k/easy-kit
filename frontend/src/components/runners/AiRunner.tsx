@@ -6,24 +6,25 @@ import { download } from '@/lib/files';
 import { Icon } from '../Icon';
 import { Copy, DropZone, errorText, Problem, Progress } from '../ui';
 
-const langs = [
-  'English',
-  'Nepali',
-  'Hindi',
-  'Bengali',
-  'Spanish',
-  'French',
-  'German',
-  'Portuguese',
-  'Arabic',
-  'Chinese (Simplified)',
-  'Japanese',
-  'Korean',
-  'Russian',
-  'Italian',
-  'Indonesian',
-  'Turkish',
-];
+/** The code marks the result's language, so Nepali gets its own number shapes and screen readers the right voice. */
+const langs: Record<string, string> = {
+  English: 'en',
+  Nepali: 'ne',
+  Hindi: 'hi',
+  Bengali: 'bn',
+  Spanish: 'es',
+  French: 'fr',
+  German: 'de',
+  Portuguese: 'pt',
+  Arabic: 'ar',
+  'Chinese (Simplified)': 'zh-Hans',
+  Japanese: 'ja',
+  Korean: 'ko',
+  Russian: 'ru',
+  Italian: 'it',
+  Indonesian: 'id',
+  Turkish: 'tr',
+};
 /** Shows simple Markdown as real elements. Text is never put on the page as HTML. */
 function Markdown({ text }: { text: string }) {
   const inline = (s: string) =>
@@ -60,6 +61,7 @@ export default function AiRunner({ slug }: { slug: string }) {
     [text, setText] = useState(''),
     [name, setName] = useState(''),
     [lang, setLang] = useState(sum ? 'same' : 'Nepali'),
+    [outLang, setOutLang] = useState<string>(),
     [length, setLength] = useState('medium');
   const [busy, setBusy] = useState(''),
     [bad, setBad] = useState(''),
@@ -93,6 +95,7 @@ export default function AiRunner({ slug }: { slug: string }) {
     setBusy(sum ? 'Writing the summary' : 'Translating');
     setBad('');
     setOut('');
+    setOutLang(langs[lang]);
     stop.current = new AbortController();
     try {
       const res = await postJson(
@@ -145,7 +148,7 @@ export default function AiRunner({ slug }: { slug: string }) {
           <span className="lab">{sum ? 'Write it in' : 'Translate to'}</span>
           <select className="in" value={lang} onChange={(e) => setLang(e.target.value)}>
             {sum && <option value="same">Same language as the text</option>}
-            {langs.map((l) => (
+            {Object.keys(langs).map((l) => (
               <option key={l}>{l}</option>
             ))}
           </select>
@@ -195,7 +198,7 @@ export default function AiRunner({ slug }: { slug: string }) {
               Save
             </button>
           </div>
-          <div className="out" style={{ whiteSpace: 'normal', maxHeight: 'none' }}>
+          <div className="out" lang={outLang} dir="auto" style={{ whiteSpace: 'normal', maxHeight: 'none' }}>
             <Markdown text={out} />
           </div>
         </section>

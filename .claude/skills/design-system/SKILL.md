@@ -25,6 +25,12 @@ Two diagonal beams of light cross the page. Panels are panes of glass above them
 - Text needs 4.5:1 contrast against the lightest and darkest thing that can pass behind it. Check both themes.
 - Keep the fallbacks for `prefers-reduced-transparency` and for browsers without `backdrop-filter`.
 
+## Type
+
+- Mona Sans for text, JetBrains Mono for code, Noto Sans Devanagari for Nepali and Hindi. All are served from our own site and set up in `frontend/src/app/fonts.css`. Load no font on a page that doesn't use it.
+- Every text size is a `--t-` token and every heading or body line height an `--l-` token. Add no new sizes in components.
+- Put `lang="ne"` on Nepali text and `lang="hi"` on Hindi. It sets the taller line height, removes letter spacing, which would break the joining line, and gives Nepali its own shapes for ५, ८ and झ.
+
 ## Icons
 
 Each tool icon is two plates that act out the job: a solid one and a glass one in front. Draw them in `frontend/scripts/tool-icons.mjs` on the 32 by 32 grid, and check them at 32px in both themes. A name with no drawing gets its lucide line icon on the glass plate.

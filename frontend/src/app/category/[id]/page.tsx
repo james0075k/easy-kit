@@ -33,7 +33,7 @@ export default async function CategoryPage({ params }: Props) {
         </ol>
       </nav>
       <h1>{c.name}</h1>
-      <p className="muted" style={{ marginTop: '.6rem', fontSize: '1.08rem', maxWidth: '62ch' }}>
+      <p className="muted" style={{ marginTop: '.6rem', fontSize: 'var(--t-l)', maxWidth: '62ch' }}>
         {c.description}{' '}
         {here === list.length
           ? 'All of them run in your browser.'

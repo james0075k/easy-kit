@@ -214,3 +214,44 @@ test('the light stays still on a phone, where moving it would slow scrolling', a
   await page.waitForTimeout(400);
   expect(await place(page, 'glow')).toEqual(start);
 });
+
+test('the Nepali font is fetched only when there is Nepali text', async ({ page }) => {
+  const fonts: string[] = [];
+  page.on('request', (r) => r.resourceType() === 'font' && fonts.push(r.url()));
+  await page.goto('/tools/word-counter');
+  await page.waitForLoadState('networkidle');
+  expect(fonts.filter((f) => f.includes('mona-sans'))).toHaveLength(1);
+  expect(fonts.filter((f) => f.includes('devanagari'))).toHaveLength(0);
+  await page.locator('textarea').first().fill('नेपालको राजधानी काठमाडौं हो।');
+  await expect.poll(() => fonts.filter((f) => f.includes('devanagari')).length).toBe(1);
+  expect(fonts.every((f) => new URL(f).origin === new URL(page.url()).origin)).toBe(true);
+});
+for (const width of [375, 1440])
+  test(`the home page keeps its place while the font loads, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const top = () => page.locator('.panes').evaluate((e) => Math.round(e.getBoundingClientRect().top));
+    await page.route('**/*.woff2', (r) => r.abort());
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    const before = await top();
+    await page.unroute('**/*.woff2');
+    await page.reload();
+    await page.waitForLoadState('networkidle');
+    expect(await page.evaluate(() => document.fonts.check("16px 'Mona Sans Variable'", 'a'))).toBe(true);
+    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
+  });
+test('a translation is marked with its language', async ({ page }) => {
+  await page.route('**/v1/ai/translate', (r) =>
+    r.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      contentType: 'application/x-ndjson',
+      body: '{"text":"# नमस्ते ५८"}\n{"done":true}\n',
+    }),
+  );
+  await page.goto('/tools/translate-pdf');
+  await page.locator('textarea').first().fill('Hello 58');
+  await page.getByRole('button', { name: /^Translate/ }).click();
+  const out = page.locator('.out');
+  await expect(out).toHaveAttribute('lang', 'ne');
+  await expect(out.getByRole('heading', { name: 'नमस्ते ५८' })).toHaveCSS('letter-spacing', /^(0px|normal)$/);
+});

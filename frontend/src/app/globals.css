@@ -1,5 +1,4 @@
-@import '@fontsource-variable/mona-sans/wdth.css';
-@import '@fontsource-variable/jetbrains-mono/wght.css';
+@import './fonts.css';
 
 /* 1. Tokens. Change the look of the whole site here. */
 :root {
@@ -26,8 +25,26 @@
   --blur: 12px;
   --blend: multiply;
   --plate: 0.6;
-  --sans: 'Mona Sans Variable', system-ui, 'Noto Sans', sans-serif;
-  --mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
+  --sans:
+    'Mona Sans Variable', 'Noto Sans Devanagari Variable', 'Stand-in', 'Stand-in Android', system-ui,
+    sans-serif;
+  --mono: 'JetBrains Mono Variable', 'Noto Sans Devanagari Variable', ui-monospace, Consolas, monospace;
+  /* Type scale. Every text size on the site is one of these. */
+  --t-xs: 0.82rem;
+  --t-s: 0.88rem;
+  --t-m: 0.94rem;
+  --t-base: 1rem;
+  --t-l: 1.1rem;
+  --t-xl: 1.35rem;
+  --t-2xl: 1.6rem;
+  --t-h2: clamp(1.35rem, 1.15rem + 0.8vw, 1.8rem);
+  --t-tool: clamp(1.8rem, 1.3rem + 2vw, 2.7rem);
+  --t-h1: clamp(2rem, 1.3rem + 2.9vw, 3.5rem);
+  --t-hero: clamp(2.3rem, 1.2rem + 4.6vw, 4.6rem);
+  /* Line heights. Devanagari has marks above and below the letters, so it needs more room. */
+  --l-head: 1.12;
+  --l-text: 1.6;
+  --l-edit: 1.65;
   --r: 20px;
   --r-s: 12px;
   --wrap: 1180px;
@@ -105,7 +122,7 @@ body {
   flex-direction: column;
   background: var(--bg);
   color: var(--ink);
-  font: 400 1rem/1.6 var(--sans);
+  font: 400 var(--t-base) / var(--l-text) var(--sans);
   -webkit-font-smoothing: antialiased;
 }
 /* Daylight through a window. The hard edges of the beams are what makes the frosted panels read as glass.
@@ -192,23 +209,35 @@ h1,
 h2,
 h3 {
   font-stretch: 112%;
-  line-height: 1.12;
+  line-height: var(--l-head);
   letter-spacing: -0.02em;
   font-weight: 680;
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(2rem, 1.3rem + 2.9vw, 3.5rem);
+  font-size: var(--t-h1);
 }
 h2 {
-  font-size: clamp(1.35rem, 1.15rem + 0.8vw, 1.8rem);
+  font-size: var(--t-h2);
 }
 h3 {
-  font-size: 1.05rem;
+  font-size: var(--t-l);
   letter-spacing: -0.01em;
 }
 p {
   text-wrap: pretty;
+}
+/* Text marked as Nepali or Hindi. Letter spacing would break the line that joins the letters. */
+:lang(ne),
+:lang(hi) {
+  --l-head: 1.4;
+  --l-text: 1.75;
+  line-height: var(--l-text);
+  letter-spacing: 0;
+}
+:is(h1, h2, h3):lang(ne),
+:is(h1, h2, h3):lang(hi) {
+  line-height: var(--l-head);
 }
 a {
   color: inherit;
@@ -263,7 +292,7 @@ main {
   color: var(--muted);
 }
 .small {
-  font-size: 0.875rem;
+  font-size: var(--t-s);
 }
 .sr {
   position: absolute;
@@ -353,7 +382,7 @@ main {
   gap: 0.6rem;
   font-weight: 720;
   font-stretch: 118%;
-  font-size: 1.15rem;
+  font-size: var(--t-l);
   letter-spacing: -0.02em;
   text-decoration: none;
   margin-right: auto;
@@ -365,7 +394,7 @@ main {
   padding: 0.5rem 0.75rem;
   border-radius: 10px;
   text-decoration: none;
-  font-size: 0.94rem;
+  font-size: var(--t-m);
   font-weight: 520;
 }
 .top nav a:hover {
@@ -378,7 +407,7 @@ main {
 .foot {
   border-top: 1px solid var(--line);
   padding-block: 2rem;
-  font-size: 0.9rem;
+  font-size: var(--t-s);
   color: var(--muted);
 }
 .foot .wrap {
@@ -442,7 +471,7 @@ main {
 .btn.mini {
   min-height: 34px;
   padding: 0.25rem 0.6rem;
-  font-size: 0.875rem;
+  font-size: var(--t-s);
   border-radius: 9px;
 }
 .btn.mini.sq {
@@ -457,14 +486,14 @@ main {
   display: grid;
   gap: 0.35rem;
   align-content: start;
-  font-size: 0.94rem;
+  font-size: var(--t-m);
   min-width: 0;
 }
 .field > .lab {
   font-weight: 560;
 }
 .field .hint {
-  font-size: 0.84rem;
+  font-size: var(--t-xs);
   color: var(--muted);
 }
 .in {
@@ -478,7 +507,7 @@ main {
 textarea.in {
   resize: vertical;
   min-height: 11rem;
-  line-height: 1.55;
+  line-height: var(--l-edit);
 }
 select.in option {
   background: var(--bg);
@@ -491,7 +520,7 @@ input[type='color'].in {
 .in.mono,
 .mono {
   font-family: var(--mono);
-  font-size: 0.9rem;
+  font-size: var(--t-s);
   font-variant-ligatures: none;
 }
 .unit {
@@ -513,7 +542,7 @@ input[type='range'] {
   gap: 0.6rem;
   align-items: center;
   min-height: 44px;
-  font-size: 0.94rem;
+  font-size: var(--t-m);
 }
 .check input {
   width: 20px;
@@ -812,7 +841,7 @@ input[type='range'] {
 }
 .tool small {
   display: block;
-  font-size: 0.82rem;
+  font-size: var(--t-xs);
   line-height: 1.4;
   color: var(--muted);
   margin-top: 0.15rem;
@@ -841,7 +870,7 @@ input[type='range'] {
 .group > header a {
   white-space: nowrap;
   font-weight: 560;
-  font-size: 0.94rem;
+  font-size: var(--t-m);
 }
 
 /* 8. Home */
@@ -849,15 +878,16 @@ input[type='range'] {
   padding-block: clamp(2rem, 5vw, 4rem) 1.5rem;
 }
 .hero h1 {
-  max-width: 17ch;
-  font-size: clamp(2.3rem, 1.2rem + 4.6vw, 4.6rem);
+  /* Widths here are not in ch, which changes with the font and would make the text wrap again when it loads. */
+  max-width: 12.4em;
+  font-size: var(--t-hero);
   font-stretch: 118%;
   letter-spacing: -0.035em;
 }
 .hero > p {
-  max-width: 54ch;
+  max-width: 36.5rem;
   margin-top: 1rem;
-  font-size: 1.1rem;
+  font-size: var(--t-l);
   color: var(--muted);
 }
 .bar {
@@ -879,7 +909,7 @@ input[type='range'] {
   border: 0;
   background: none;
   min-height: 52px;
-  font-size: 1.1rem;
+  font-size: var(--t-l);
   padding-inline: 0.5rem;
 }
 .bar input:focus-visible {
@@ -957,7 +987,7 @@ input[type='range'] {
   font-size: clamp(0.86rem, 1.25vw, 1.05rem);
 }
 .panes small {
-  font-size: 0.8rem;
+  font-size: var(--t-xs);
 }
 
 /* 9. Tool page */
@@ -965,7 +995,7 @@ input[type='range'] {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-  font-size: 0.88rem;
+  font-size: var(--t-s);
   color: var(--muted);
   margin-block: 0.75rem 1.25rem;
 }
@@ -988,12 +1018,12 @@ input[type='range'] {
 }
 .title p {
   color: var(--muted);
-  font-size: 1.08rem;
+  font-size: var(--t-l);
   margin-top: 0.45rem;
   max-width: 62ch;
 }
 .title h1 {
-  font-size: clamp(1.8rem, 1.3rem + 2vw, 2.7rem);
+  font-size: var(--t-tool);
 }
 .work {
   padding: clamp(0.9rem, 2.5vw, 1.5rem);
@@ -1003,7 +1033,7 @@ input[type='range'] {
   display: flex;
   gap: 0.55rem;
   margin-top: 0.9rem;
-  font-size: 0.9rem;
+  font-size: var(--t-s);
   color: var(--muted);
 }
 .where .icon {
@@ -1022,7 +1052,7 @@ input[type='range'] {
 }
 .info h2 {
   margin-bottom: 0.9rem;
-  font-size: 1.4rem;
+  font-size: var(--t-xl);
 }
 .prose p + p,
 .prose p + h2,
@@ -1031,7 +1061,7 @@ input[type='range'] {
 }
 .prose h2 {
   margin-block: 2rem 0.6rem;
-  font-size: 1.3rem;
+  font-size: var(--t-xl);
 }
 .prose {
   max-width: 68ch;
@@ -1056,7 +1086,7 @@ input[type='range'] {
   border-radius: 9px;
   background: color-mix(in oklab, var(--c) 18%, transparent);
   font-weight: 680;
-  font-size: 0.88rem;
+  font-size: var(--t-s);
 }
 .faq > div + div {
   margin-top: 1.1rem;
@@ -1071,7 +1101,7 @@ input[type='range'] {
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.94rem;
+  font-size: var(--t-m);
   font-variant-numeric: tabular-nums;
 }
 .table th,
@@ -1093,7 +1123,7 @@ input[type='range'] {
   top: 90px;
 }
 .side h2 {
-  font-size: 1.1rem;
+  font-size: var(--t-l);
   margin: 0.2rem 0.3rem 0.7rem;
 }
 .side .tools {
@@ -1135,7 +1165,7 @@ input[type='range'] {
   outline-offset: 3px;
 }
 .drop strong {
-  font-size: 1.12rem;
+  font-size: var(--t-l);
 }
 .files {
   display: grid;
@@ -1217,17 +1247,17 @@ input[type='range'] {
   min-width: 0;
 }
 .answers dt {
-  font-size: 0.86rem;
+  font-size: var(--t-s);
   color: var(--muted);
 }
 .answers dd {
   font-weight: 640;
-  font-size: 1.12rem;
+  font-size: var(--t-l);
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
 .answers > div:first-child dd {
-  font-size: 1.6rem;
+  font-size: var(--t-2xl);
   line-height: 1.25;
 }
 .answers.long {
@@ -1235,7 +1265,7 @@ input[type='range'] {
 }
 .answers.long dd,
 .answers.long > div:first-child dd {
-  font-size: 1rem;
+  font-size: var(--t-base);
   font-weight: 500;
 }
 .swap {
@@ -1245,7 +1275,7 @@ input[type='range'] {
   align-items: end;
 }
 .swap .in {
-  font-size: 1.15rem;
+  font-size: var(--t-l);
 }
 .pages {
   display: grid;
@@ -1277,7 +1307,7 @@ input[type='range'] {
   background: var(--well);
   border: 2px solid transparent;
   text-align: center;
-  font-size: 0.86rem;
+  font-size: var(--t-s);
 }
 .page .paper {
   height: 180px;
@@ -1444,7 +1474,7 @@ del {
 .md h1,
 .md h2,
 .md h3 {
-  font-size: 1.1rem;
+  font-size: var(--t-l);
   margin-block: 1rem 0.4rem;
 }
 .md ul {
@@ -1456,7 +1486,7 @@ del {
 }
 .tree {
   font-family: var(--mono);
-  font-size: 0.88rem;
+  font-size: var(--t-s);
   overflow: auto;
   max-height: 34rem;
 }
@@ -1509,7 +1539,7 @@ del {
     grid-template-columns: minmax(0, 1fr);
   }
   .bar input[type='search'] {
-    font-size: 1rem;
+    font-size: var(--t-base);
   }
   /* Search has a well-known icon, so its word gives way to the link to every tool. */
   .top nav a:not(:last-child),
