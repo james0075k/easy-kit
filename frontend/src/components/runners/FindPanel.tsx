@@ -86,6 +86,7 @@ export default function FindPanel({
     }
   }
   const unread = pages?.filter((p) => p.unread).map((p) => p.page + 1) ?? [],
+    gaps = pages?.filter((p) => p.gaps && !p.unread).map((p) => p.page + 1) ?? [],
     on = matches.filter((m) => m.on).length,
     busy = done >= 0;
   return (
@@ -144,6 +145,16 @@ export default function FindPanel({
               OCR PDF
             </Link>
             , which sends the file to our server.
+          </span>
+        </p>
+      )}
+      {gaps.length > 0 && (
+        <p className="msg" role="note">
+          <Icon name="info" />
+          <span>
+            Some letters on {gaps.length === 1 ? 'page' : 'pages'} {listed(gaps)} are drawn without their
+            text, so a search can miss words there. This is common in Nepali and Hindi files. Check{' '}
+            {gaps.length === 1 ? 'that page' : 'those pages'} by eye.
           </span>
         </p>
       )}

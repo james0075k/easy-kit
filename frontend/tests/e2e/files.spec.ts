@@ -208,6 +208,48 @@ test('bold and italic words stay bold and italic', async ({ page }) => {
   expect(doc).toMatch(/<w:i\/>(?:(?!<\/w:r>).)*the office/);
   expect(doc).not.toMatch(/<w:b\/>(?:(?!<\/w:r>).)*Please/);
 });
+test('PDF to Word keeps tables and pictures, or only the text', async ({ page }) => {
+  const d = await PDFDocument.create(),
+    p = d.addPage([400, 400]),
+    f = await d.embedFont(StandardFonts.Helvetica);
+  const photo = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 60;
+    c.height = 40;
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#c03020';
+    g.fillRect(0, 0, 60, 40);
+    return c.toDataURL('image/jpeg');
+  });
+  p.drawImage(await d.embedJpg(photo), { x: 40, y: 60, width: 120, height: 80 });
+  for (const y of [300, 325, 350]) p.drawLine({ start: { x: 40, y }, end: { x: 340, y }, thickness: 1 });
+  for (const x of [40, 190, 340]) p.drawLine({ start: { x, y: 300 }, end: { x, y: 350 }, thickness: 1 });
+  p.drawText('Region', { x: 46, y: 333, size: 11, font: f });
+  p.drawText('Total', { x: 196, y: 333, size: 11, font: f });
+  p.drawText('Pokhara', { x: 46, y: 308, size: 11, font: f });
+  p.drawText('3180', { x: 196, y: 308, size: 11, font: f });
+  const file = { name: 'a.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await d.save()) };
+  await open(page, 'pdf-to-word');
+  await put(page, file);
+  await go(page, 'Convert to Word');
+  let zip = unzipSync(new Uint8Array((await saveFile(page)).data));
+  let doc = strFromU8(zip['word/document.xml']);
+  expect(doc.match(/<w:tr[ >]/g)).toHaveLength(2);
+  expect(doc.match(/<w:tc>/g)).toHaveLength(4);
+  const pictures = Object.keys(zip).filter((n) => n.startsWith('word/media/'));
+  expect(pictures).toHaveLength(1);
+  // At the size it has on the page.
+  expect(doc).toContain(`cx="${120 * 12700}" cy="${80 * 12700}"`);
+
+  await open(page, 'pdf-to-word');
+  await put(page, file);
+  await page.getByLabel('Keep').selectOption('text');
+  await go(page, 'Convert to Word');
+  zip = unzipSync(new Uint8Array((await saveFile(page)).data));
+  doc = strFromU8(zip['word/document.xml']);
+  expect(doc).toContain('Pokhara');
+  expect(doc).not.toContain('<w:tbl>');
+});
 const drag = async (page: import('@playwright/test').Page, a: [number, number], b: [number, number]) => {
   const s = page.locator('.sheet');
   await s.scrollIntoViewIfNeeded();

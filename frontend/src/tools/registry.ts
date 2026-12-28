@@ -234,11 +234,11 @@ const pdfTools = group('pdf', [
     'PDF to Word',
     'PDF>DOC',
     'files',
-    'Pull the text of a PDF into an editable Word document.',
+    'Turn a PDF into a Word document you can edit, with its tables, pictures and columns.',
     pdf({
       keywords: 'docx editable',
       limit:
-        'It keeps paragraphs, headings, bold and page breaks. It does not carry over images or complex layouts, and scans need OCR first.',
+        'Lines can break in slightly different places, charts become pictures, and complex designs will not match exactly. Some joined Nepali and Hindi letters can be missing. Scans need OCR first.',
     }),
   ],
   [

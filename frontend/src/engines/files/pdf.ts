@@ -459,16 +459,37 @@ export const pdfEngines: Record<string, FileEngine> = {
   'pdf-to-word': {
     ...pdf,
     action: 'Convert to Word',
-    run: async ([file], _, ctx) =>
+    options: [
+      {
+        id: 'as',
+        label: 'Keep',
+        type: 'select',
+        default: 'layout',
+        choices: [
+          ['layout', 'The layout, tables and pictures'],
+          ['text', 'Only the text, for easy editing'],
+        ],
+      },
+    ],
+    run: async ([file], v, ctx) =>
       withText(file, async (doc, t) => {
-        const blocks = await t.documentBlocks(doc, ctx.progress);
-        needText(blocks.flat().length);
-        return [
-          {
-            name: `${baseName(file.name)}.docx`,
-            blob: await (await import('./office.ts')).wordDocument(blocks),
-          },
-        ];
+        const name = `${baseName(file.name)}.docx`;
+        if (v.as === 'text') {
+          const blocks = await t.documentBlocks(doc, ctx.progress);
+          needText(blocks.flat().length);
+          return [{ name, blob: await (await import('./office.ts')).wordDocument(blocks) }];
+        }
+        const r = await (await import('./word-layout.ts')).layoutToWord(doc, ctx.progress);
+        needText(r.letters);
+        if (r.scans.length)
+          ctx.note(
+            `${r.scans.length === 1 ? `Page ${r.scans[0]} is a scan` : `${r.scans.length} pages are scans`} with hidden text. You get that text, without the picture of the page.`,
+          );
+        if (r.lost)
+          ctx.note(
+            `${r.lost === 1 ? 'One letter has' : `${r.lost.toLocaleString('en-GB')} letters have`} no text in this PDF, so ${r.lost === 1 ? 'it is' : 'they are'} missing from the Word file. This is common in Nepali and Hindi files. Please check the words.`,
+          );
+        return [{ name, blob: r.blob }];
       }),
   },
   'pdf-to-markdown': {

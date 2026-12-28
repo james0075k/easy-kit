@@ -95,7 +95,7 @@ Every tool is one entry in `frontend/src/tools/registry.ts`. Pages, search, the 
 
 ## Known limits
 
-- PDF to Word, Excel and PowerPoint keep the text and simple structure, not the exact layout.
+- PDF to Word keeps tables, pictures and columns, but complex designs will not match exactly. PDF to Excel and PowerPoint keep the text and simple structure.
 - Translate PDF returns text, not a copy of the layout.
 - Very large files are limited by your device's memory. The server accepts up to 50 MB per file.
 - Text already inside a PDF can't be rewritten yet, and you can't ask other people to sign.

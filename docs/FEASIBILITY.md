@@ -18,7 +18,7 @@ Start with one backend server with about 2 processors and 4 GB of memory. This i
 | Area | State |
 |---|---|
 | Merge, split, organise, rotate, compress, protect, unlock, sign, redact, crop, edit, forms, compare, number, watermark | Works in the browser |
-| JPG to PDF, PDF to JPG, Word, Excel, PowerPoint and Markdown | Works in the browser. Office results keep text and simple structure, not the exact layout |
+| JPG to PDF, PDF to JPG, Word, Excel, PowerPoint and Markdown | Works in the browser. PDF to Word also keeps tables, pictures and columns, with our own code (`pdf2docx` was close, but needs AGPL or paid PyMuPDF, a server, and is no longer maintained). Excel and PowerPoint results keep text and simple structure |
 | HEIC to JPG and PDF | Works in the browser. A Live Photo gives its still picture, and HDR brightness is not kept |
 | Word, PowerPoint, Excel and HTML to PDF, OCR, repair, PDF/A | Needs the backend |
 | AI summary, PDF translation | Needs the backend and a Claude API key. Translation gives text, not a copy of the layout |
