@@ -1,6 +1,6 @@
 # EasyKit
 
-**189 free online tools for PDFs, images, text, code, websites, units and everyday sums.** 171 of them run inside your browser, so your files stay on your device. No account needed.
+**191 free online tools for PDFs, images, text, code, websites, units and everyday sums.** 173 of them run inside your browser, so your files stay on your device. No account needed.
 
 ![EasyKit home page in dark mode](docs/images/home-dark.png)
 
@@ -8,8 +8,8 @@
 
 | Group | Tools | Examples |
 |---|---|---|
-| PDF | 33 | Merge, split, organise, compress, scan to PDF |
-| Images | 23 | Convert, resize, crop, compress, rotate |
+| PDF | 34 | Merge, split, organise, compress, scan to PDF |
+| Images | 24 | Convert, HEIC to JPG, resize, crop, compress, rotate |
 | Text | 12 | Word counter, case converter, text sorter |
 | Website | 29 | Status, speed and SEO checks, page source |
 | Developer | 12 | JSON formatter, validator, viewer, JSON to CSV |
@@ -42,7 +42,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The 171 browser tools work now.
+Open http://localhost:3000. The 173 browser tools work now.
 
 ### Add the server tools
 
@@ -103,3 +103,5 @@ Every tool is one entry in `frontend/src/tools/registry.ts`. Pages, search, the 
 ## Licence
 
 No licence has been chosen yet, so all rights are reserved for now.
+
+HEIC photos are opened by [libheif](https://github.com/strukturag/libheif) (LGPL), through [libheif-js](https://github.com/catdad-experiments/libheif-js). It is used unchanged and served with its licence.

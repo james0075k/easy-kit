@@ -29,7 +29,7 @@ export interface Tool {
   /** Extra words people search for. */
   keywords?: string;
   /** File types this tool accepts, used by the "drop a file" suggestions. */
-  accepts?: ('pdf' | 'image' | 'word' | 'excel' | 'powerpoint' | 'ico' | 'subtitle')[];
+  accepts?: ('pdf' | 'image' | 'word' | 'excel' | 'powerpoint' | 'ico' | 'subtitle' | 'heic')[];
   /** One honest sentence about what the tool does not do. */
   limit?: string;
 }

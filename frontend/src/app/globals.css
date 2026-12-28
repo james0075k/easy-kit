@@ -643,6 +643,9 @@ input[type='range'] {
 .k-png {
   --c: #7b3fd1;
 }
+.k-heic {
+  --c: #2f7d32;
+}
 .k-webp {
   --c: #0a7488;
 }

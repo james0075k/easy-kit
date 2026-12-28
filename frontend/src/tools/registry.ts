@@ -177,6 +177,19 @@ const pdfTools = group('pdf', [
     img({ keywords: 'image photo png to pdf' }),
   ],
   [
+    'heic-to-pdf',
+    'HEIC to PDF',
+    'HEIC>PDF',
+    'files',
+    'Put HEIC photos from an iPhone into a single PDF, one on each page.',
+    {
+      accepts: ['heic'],
+      keywords: 'heif iphone photo picture',
+      limit:
+        'A Live Photo gives its still picture, without the moving part. Photos with more than 100 million pixels are not opened.',
+    },
+  ],
+  [
     'word-to-pdf',
     'Word to PDF',
     'DOC>PDF',
@@ -409,6 +422,19 @@ const imageTools = group('image', [
     'files',
     'Convert pictures to JPG, PNG, WebP, BMP, GIF or ICO.',
     img({ keywords: 'format change' }),
+  ],
+  [
+    'heic-to-jpg',
+    'HEIC to JPG',
+    'HEIC>JPG',
+    'files',
+    'Turn HEIC photos from an iPhone into JPG pictures that open anywhere.',
+    {
+      accepts: ['heic'],
+      keywords: 'heif iphone photo jpeg convert',
+      limit:
+        'A Live Photo gives its still picture, without the moving part. Photos with more than 100 million pixels are not opened.',
+    },
   ],
   [
     'image-resizer',
@@ -1385,6 +1411,7 @@ export const takesMany = new Set([
   'merge-pdf',
   'compress-pdf',
   'jpg-to-pdf',
+  'heic-to-pdf',
   'add-page-numbers',
   'add-watermark',
   'protect-pdf',

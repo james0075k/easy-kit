@@ -4,6 +4,7 @@ dist/
 test-results/
 playwright-report/
 frontend/public/pdfjs/
+frontend/public/heif/
 *.tsbuildinfo
 .env
 .env.*

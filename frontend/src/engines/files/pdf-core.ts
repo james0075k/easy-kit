@@ -278,11 +278,12 @@ export async function pictureCanvas(file: Blob): Promise<HTMLCanvasElement> {
     bmp = await createImageBitmap(file);
   } catch {
     const name = (file as File).name ?? 'This file';
-    throw new UserError(
-      /\.hei[cf]$/i.test(name)
-        ? 'This browser cannot open HEIC photos. Export the photo as JPG first.'
-        : `“${name}” could not be opened as a picture.`,
-    );
+    if (/\.hei[cf]$/i.test(name))
+      throw new UserError(
+        'This tool cannot open HEIC photos in your browser. Turn the photo into a JPG first.',
+        'heic-to-jpg',
+      );
+    throw new UserError(`“${name}” could not be opened as a picture.`);
   }
   const c = Object.assign(document.createElement('canvas'), { width: bmp.width, height: bmp.height });
   c.getContext('2d')!.drawImage(bmp, 0, 0);

@@ -8,6 +8,8 @@ import { hex, md5, phpass } from '../src/engines/text/hash';
 import { convertUnit, formatNumber, unitGroups } from '../src/engines/units';
 import { fits, formats, kind } from '../src/lib/files';
 import { imageEngines } from '../src/engines/files/image';
+import { photoDetails, withDetails } from '../src/engines/files/exif';
+import { isP3 } from '../src/engines/files/heic';
 import { pdfEngines } from '../src/engines/files/pdf';
 import { getTool, nextTools, search, takesMany, tools } from '../src/tools/registry';
 
@@ -229,5 +231,60 @@ describe('passing files on', () => {
     expect(formats('.pdf,application/pdf')).toBe('PDF files');
     expect(formats('image/jpeg,image/png,image/gif')).toBe('JPG, PNG and GIF files');
     expect(kind('a.docx')).toBe('word');
+    expect(kind('IMG_1.HEIC')).toBe('heic');
+  });
+});
+
+describe('photo details', () => {
+  const tiff = (little: boolean) => {
+    const b = new Uint8Array(4 + 140),
+      v = new DataView(b.buffer, 4),
+      entry = (at: number, tag: number, type: number, count: number, value: number) => {
+        v.setUint16(at, tag, little);
+        v.setUint16(at + 2, type, little);
+        v.setUint32(at + 4, count, little);
+        if (type === 3) v.setUint16(at + 8, value, little);
+        else v.setUint32(at + 8, value, little);
+      };
+    b.set(little ? [0x49, 0x49] : [0x4d, 0x4d], 4);
+    v.setUint16(2, 42, little);
+    v.setUint32(4, 8, little);
+    v.setUint16(8, 4, little);
+    entry(10, 0x010f, 2, 8, 100);
+    entry(22, 0x0112, 3, 1, 6);
+    entry(34, 0xa431, 2, 8, 100);
+    entry(46, 0x8825, 4, 1, 64);
+    v.setUint16(64, 1, little);
+    entry(66, 2, 5, 3, 110);
+    b.set(new TextEncoder().encode('Camera1\0'), 104);
+    return b;
+  };
+  /** What a JPG holds after its "Exif" mark, with the four bytes HEIC puts in front. */
+  const again = (s: Uint8Array) => new Uint8Array([0, 0, 0, 0, ...s.subarray(10)]);
+  it('drops the location, the rotation and unknown fields', () => {
+    for (const little of [true, false]) {
+      const r = photoDetails(tiff(little), false);
+      expect(r.hadLocation).toBe(true);
+      const text = new TextDecoder('latin1').decode(r.segment!);
+      expect(text).toContain('Camera1');
+      // One field only: the maker. Without a rotation field the upright photo is not turned again.
+      expect(new DataView(r.segment!.buffer).getUint16(18, little)).toBe(1);
+      expect(photoDetails(again(r.segment!), true).hadLocation).toBe(false);
+      const kept = photoDetails(tiff(little), true);
+      expect(photoDetails(again(kept.segment!), true).hadLocation).toBe(true);
+    }
+  });
+  it('survives damaged data', () => {
+    const whole = tiff(true);
+    for (let n = 0; n < whole.length; n++) expect(() => photoDetails(whole.slice(0, n), true)).not.toThrow();
+    for (let i = 0; i < whole.length; i++) {
+      const b = whole.slice();
+      b[i] = 0xff;
+      expect(() => photoDetails(b, true)).not.toThrow();
+    }
+    expect(isP3(new Uint8Array(200).fill(255))).toBe(false);
+  });
+  it('goes in at the front of a JPG', () => {
+    expect([...withDetails(new Uint8Array([255, 216, 1]), new Uint8Array([9]))]).toEqual([255, 216, 9, 1]);
   });
 });

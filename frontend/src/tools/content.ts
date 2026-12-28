@@ -37,7 +37,7 @@ export function steps(t: Tool): string[] {
   switch (t.runner) {
     case 'files':
       return [
-        t.accepts?.includes('image')
+        t.accepts?.some((a) => a === 'image' || a === 'heic')
           ? 'Choose your pictures, or drop them on the page.'
           : 'Choose your file, or drop it on the page.',
         'Set the options, if there are any. The starting values suit most files.',
@@ -221,6 +221,22 @@ export function example(t: Tool): Example | null {
   return null;
 }
 const special: Record<string, Faq[]> = {
+  'heic-to-jpg': [
+    {
+      q: 'Will the photo look the same?',
+      a: 'Very nearly. It keeps its full size and is turned the right way up. JPG stores fewer colours than an iPhone can record, so very bright reds and greens may look slightly calmer. HDR brightness is not kept.',
+    },
+    {
+      q: 'What happens to the location in my photos?',
+      a: 'It is removed unless you untick “Remove location data”. The time zone goes with it. The date, camera model and exposure settings are kept. Serial numbers, owner names and other hidden details are never copied.',
+    },
+  ],
+  'heic-to-pdf': [
+    {
+      q: 'What happens to the location in my photos?',
+      a: 'It is removed unless you untick “Remove location data”. The time zone goes with it. The date, camera model and exposure settings are kept. Serial numbers, owner names and other hidden details are never copied.',
+    },
+  ],
   'compress-pdf': [
     {
       q: 'Will the text get blurry?',

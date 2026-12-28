@@ -34,11 +34,12 @@ export async function zip(files: Output[], name: string): Promise<Output> {
   const data = await new Promise<Uint8Array>((ok, no) => make(input, (e, d) => (e ? no(e) : ok(d))));
   return { name, blob: new Blob([data as BlobPart], { type: 'application/zip' }) };
 }
-export type Kind = 'pdf' | 'image' | 'word' | 'excel' | 'powerpoint' | 'ico' | 'subtitle';
+export type Kind = 'pdf' | 'image' | 'word' | 'excel' | 'powerpoint' | 'ico' | 'subtitle' | 'heic';
 const pictures = /\.(jpe?g|png|webp|gif|bmp|avif|hei[cf]|svg|tiff?)$/i;
 export function kind(name: string, type = ''): Kind | null {
   const e = name.split('.').pop()!.toLowerCase();
   if (e === 'pdf' || e === 'ico') return e;
+  if (/^hei[cf]$/.test(e)) return 'heic';
   if (/^(docx?|odt|rtf)$/.test(e)) return 'word';
   if (/^(xlsx?|ods)$/.test(e)) return 'excel';
   if (/^(pptx?|odp)$/.test(e)) return 'powerpoint';

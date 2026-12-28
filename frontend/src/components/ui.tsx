@@ -147,6 +147,7 @@ const fixes: Record<string, string> = {
   'unlock-pdf': 'Open Unlock PDF',
   'repair-pdf': 'Open Repair PDF',
   'ocr-pdf': 'Open OCR PDF',
+  'heic-to-jpg': 'Open HEIC to JPG',
 };
 /** The error in words, with a link to the tool that can fix it. The file goes along. */
 export function explain(e: unknown, files: File[]): ReactNode {

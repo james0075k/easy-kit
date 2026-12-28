@@ -1,6 +1,6 @@
 import { postFile } from '../../lib/api.ts';
 import { baseName, formatBytes } from '../../lib/files.ts';
-import { UserError, type Option } from '../options.ts';
+import { UserError, type Option, type Values } from '../options.ts';
 import {
   PDF,
   copyPages,
@@ -16,7 +16,8 @@ import {
   toBlob,
   view,
 } from './pdf-core.ts';
-import type { PDFRawStream as RawStream } from '@cantoo/pdf-lib';
+import { heicFiles, heicToJpg, locationOption } from './heic.ts';
+import type { PDFDocument, PDFImage, PDFRawStream as RawStream } from '@cantoo/pdf-lib';
 import type { Ctx, FileEngine } from './types.ts';
 
 const pdf = { accept: '.pdf,application/pdf', noun: 'PDF' };
@@ -198,6 +199,78 @@ const office = (accept: string, noun: string): FileEngine => ({
   run: onServer('/v1/convert/office-to-pdf', '.pdf'),
 });
 
+const pictureOptions: Option[] = [
+  {
+    id: 'size',
+    label: 'Page size',
+    type: 'select',
+    default: 'a4',
+    choices: [
+      ['a4', 'A4'],
+      ['letter', 'US Letter'],
+      ['fit', 'Same as each picture'],
+    ],
+  },
+  {
+    id: 'turn',
+    label: 'Direction',
+    type: 'select',
+    default: 'auto',
+    choices: [
+      ['auto', 'Match each picture'],
+      ['p', 'Portrait'],
+      ['l', 'Landscape'],
+    ],
+    showIf: (v) => v.size !== 'fit',
+  },
+  {
+    id: 'margin',
+    label: 'Margin',
+    type: 'select',
+    default: '24',
+    choices: [
+      ['0', 'None'],
+      ['24', 'Small'],
+      ['56', 'Large'],
+    ],
+  },
+];
+/** One picture on each page. `each` opens the files and passes every picture on. */
+const fromPictures = (
+  accept: string,
+  noun: string,
+  more: Option[],
+  each: (doc: PDFDocument, files: File[], v: Values, ctx: Ctx, add: (img: PDFImage) => void) => Promise<void>,
+): FileEngine => ({
+  accept,
+  noun,
+  multiple: true,
+  action: 'Make PDF',
+  options: [...pictureOptions, ...more],
+  run: async (files, v, ctx) => {
+    const { PDFDocument } = await lib(),
+      doc = await PDFDocument.create(),
+      m = Number(v.margin);
+    const add = (img: PDFImage) => {
+      let [w, h] =
+        v.size === 'a4'
+          ? [595.28, 841.89]
+          : v.size === 'letter'
+            ? [612, 792]
+            : [img.width * 0.75 + m * 2, img.height * 0.75 + m * 2];
+      if (v.size !== 'fit' && (v.turn === 'l' || (v.turn === 'auto' && img.width > img.height)))
+        [w, h] = [h, w];
+      const k = Math.min((w - m * 2) / img.width, (h - m * 2) / img.height),
+        iw = img.width * k,
+        ih = img.height * k;
+      doc.addPage([w, h]).drawImage(img, { x: (w - iw) / 2, y: (h - ih) / 2, width: iw, height: ih });
+    };
+    await each(doc, files, v, ctx, add);
+    return [
+      { name: files.length > 1 ? 'pictures.pdf' : `${baseName(files[0].name)}.pdf`, blob: await save(doc) },
+    ];
+  },
+});
 export const pdfEngines: Record<string, FileEngine> = {
   'merge-pdf': {
     ...pdf,
@@ -319,72 +392,22 @@ export const pdfEngines: Record<string, FileEngine> = {
   'word-to-pdf': office('.doc,.docx,.odt,.rtf', 'Word document'),
   'powerpoint-to-pdf': office('.ppt,.pptx,.odp', 'PowerPoint file'),
   'excel-to-pdf': office('.xls,.xlsx,.ods', 'Excel file'),
-  'jpg-to-pdf': {
-    accept: 'image/jpeg,image/png,image/webp,image/gif,image/bmp',
-    noun: 'picture',
-    multiple: true,
-    action: 'Make PDF',
-    options: [
-      {
-        id: 'size',
-        label: 'Page size',
-        type: 'select',
-        default: 'a4',
-        choices: [
-          ['a4', 'A4'],
-          ['letter', 'US Letter'],
-          ['fit', 'Same as each picture'],
-        ],
-      },
-      {
-        id: 'turn',
-        label: 'Direction',
-        type: 'select',
-        default: 'auto',
-        choices: [
-          ['auto', 'Match each picture'],
-          ['p', 'Portrait'],
-          ['l', 'Landscape'],
-        ],
-        showIf: (v) => v.size !== 'fit',
-      },
-      {
-        id: 'margin',
-        label: 'Margin',
-        type: 'select',
-        default: '24',
-        choices: [
-          ['0', 'None'],
-          ['24', 'Small'],
-          ['56', 'Large'],
-        ],
-      },
-    ],
-    run: async (files, v, ctx) => {
-      const { PDFDocument } = await lib(),
-        doc = await PDFDocument.create(),
-        m = Number(v.margin);
+  'jpg-to-pdf': fromPictures(
+    'image/jpeg,image/png,image/webp,image/gif,image/bmp',
+    'picture',
+    [],
+    async (doc, files, _v, ctx, add) => {
       for (const [i, f] of files.entries()) {
-        const img = await embedPicture(doc, f);
-        let [w, h] =
-          v.size === 'a4'
-            ? [595.28, 841.89]
-            : v.size === 'letter'
-              ? [612, 792]
-              : [img.width * 0.75 + m * 2, img.height * 0.75 + m * 2];
-        if (v.size !== 'fit' && (v.turn === 'l' || (v.turn === 'auto' && img.width > img.height)))
-          [w, h] = [h, w];
-        const k = Math.min((w - m * 2) / img.width, (h - m * 2) / img.height),
-          iw = img.width * k,
-          ih = img.height * k;
-        doc.addPage([w, h]).drawImage(img, { x: (w - iw) / 2, y: (h - ih) / 2, width: iw, height: ih });
+        add(await embedPicture(doc, f));
         ctx.progress((i + 1) / files.length);
       }
-      return [
-        { name: files.length > 1 ? 'pictures.pdf' : `${baseName(files[0].name)}.pdf`, blob: await save(doc) },
-      ];
     },
-  },
+  ),
+  'heic-to-pdf': fromPictures(heicFiles, 'HEIC photo', [locationOption], (doc, files, v, ctx, add) =>
+    heicToJpg(files, { quality: 0.9, removePlace: v.place !== false }, ctx, async (jpg) =>
+      add(await doc.embedJpg(jpg)),
+    ),
+  ),
   'pdf-to-jpg': {
     ...pdf,
     action: 'Convert pages',

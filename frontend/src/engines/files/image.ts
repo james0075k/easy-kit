@@ -1,5 +1,6 @@
-import { baseName, formatBytes } from '../../lib/files.ts';
+import { baseName, formatBytes, type Output } from '../../lib/files.ts';
 import { UserError, type Option, type Values } from '../options.ts';
+import { heicFiles, heicToJpg, locationOption } from './heic.ts';
 import { pictureCanvas, toBlob } from './pdf-core.ts';
 import type { FileEngine } from './types.ts';
 
@@ -218,6 +219,25 @@ const convert = (to: string, accept: string, noun: string, options: Option[]): F
   },
 });
 export const imageEngines: Record<string, FileEngine> = {
+  'heic-to-jpg': {
+    accept: heicFiles,
+    noun: 'HEIC photo',
+    multiple: true,
+    action: 'Convert to JPG',
+    options: [quality, locationOption],
+    run: async (files, v, ctx) => {
+      const out: Output[] = [];
+      await heicToJpg(
+        files,
+        { quality: Number(v.quality) / 100, removePlace: v.place !== false },
+        ctx,
+        (jpg, f) => {
+          out.push({ name: `${baseName(f.name)}.jpg`, blob: new Blob([jpg], { type: 'image/jpeg' }) });
+        },
+      );
+      return out;
+    },
+  },
   'image-converter': {
     ...picture,
     action: 'Convert pictures',

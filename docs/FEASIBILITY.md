@@ -2,7 +2,7 @@
 
 ## Can it be built and run cheaply?
 
-Yes. 171 of the 189 tools run in the visitor's browser, so they cost almost nothing to serve. The other 18 need a server, and 2 of those also need a paid AI.
+Yes. 173 of the 191 tools run in the visitor's browser, so they cost almost nothing to serve. The other 18 need a server, and 2 of those also need a paid AI.
 
 | Part | What drives the cost | How the project keeps it down |
 |---|---|---|
@@ -19,6 +19,7 @@ Start with one backend server with about 2 processors and 4 GB of memory. This i
 |---|---|
 | Merge, split, organise, rotate, compress, protect, unlock, sign, redact, crop, edit, forms, compare, number, watermark | Works in the browser |
 | JPG to PDF, PDF to JPG, Word, Excel, PowerPoint and Markdown | Works in the browser. Office results keep text and simple structure, not the exact layout |
+| HEIC to JPG and PDF | Works in the browser. A Live Photo gives its still picture, and HDR brightness is not kept |
 | Word, PowerPoint, Excel and HTML to PDF, OCR, repair, PDF/A | Needs the backend |
 | AI summary, PDF translation | Needs the backend and a Claude API key. Translation gives text, not a copy of the layout |
 | Asking other people to sign | Not built. It needs accounts, email and an audit trail |
@@ -33,4 +34,5 @@ Start with one backend server with about 2 processors and 4 GB of memory. This i
 3. **Rates that go stale.** bKash, Nagad, Rocket and PayPal fees change. Nagad and Rocket start with example figures that you must check yourself.
 4. **Rules.** You handle people's documents. Have the privacy policy checked for the countries you serve.
 5. **Licences.** Ghostscript is under the AGPL. Running it unchanged as a separate program is common, but get advice before changing it or selling the backend as a product.
-6. **Income.** Ads slow pages and weaken the privacy promise. Decide early between ads, a paid tier for heavy use, and donations.
+6. **HEIC photos.** The decoder, libheif, is under the LGPL. It is served unchanged as separate files with its licence, in `/heif`. The format itself (HEVC) is covered by patents, so get advice before launch, above all if the site earns money. `libheif-js` 1.23.7 also carries an older HEVC part, libde265 1.0.15, which has known security faults. It only runs inside the visitor's own browser, in a worker that ends after each photo, but build a copy with a current libde265 before launch.
+7. **Income.** Ads slow pages and weaken the privacy promise. Decide early between ads, a paid tier for heavy use, and donations.

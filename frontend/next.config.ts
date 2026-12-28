@@ -34,6 +34,7 @@ const config: NextConfig = {
       ],
     },
     { source: '/pdfjs/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] },
+    { source: '/heif/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] },
     {
       source: '/icons.svg',
       headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
